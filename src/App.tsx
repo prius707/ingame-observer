@@ -27,7 +27,7 @@ import {
   viewFromLocation,
   type View,
 } from './paths'
-import { parseSavedPitch } from './sliderPos'
+import { initialPitchPos, nextPitchPos } from './sliderPos'
 import './App.css'
 
 const CvPage = lazy(() =>
@@ -147,23 +147,32 @@ function setDocumentMeta(view: View, clipSlug?: string | null) {
 
 function App() {
   const [view, setView] = useState<View>(readInitialView)
-  const [pos, setPos] = useState(() => {
-    try {
-      const n = parseSavedPitch(sessionStorage.getItem(STORAGE_KEY), PITCHES.length)
-      if (n != null) return n
-    } catch {
-      /* private mode / blocked storage */
-    }
-    return DEFAULT_PITCH
-  })
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [invert, setInvert] = useState(false)
   const [reduceMotion, setReduceMotion] = useState(() =>
     window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
   const [narrow, setNarrow] = useState(() =>
     window.matchMedia('(max-width: 720px)').matches,
   )
+  const [pos, setPos] = useState(() => {
+    const opts = {
+      reduceMotion: window.matchMedia('(prefers-reduced-motion: reduce)')
+        .matches,
+      narrow: window.matchMedia('(max-width: 720px)').matches,
+    }
+    try {
+      return initialPitchPos(
+        sessionStorage.getItem(STORAGE_KEY),
+        PITCHES.length,
+        opts,
+        DEFAULT_PITCH,
+      )
+    } catch {
+      /* private mode / blocked storage */
+      return DEFAULT_PITCH
+    }
+  })
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [invert, setInvert] = useState(false)
   const max = PITCHES.length - 1
   const pitch = PITCHES[pos]
   const heat = pos / max
@@ -179,19 +188,9 @@ function App() {
 
   const updatePos = useCallback(
     (next: number) => {
-      setPos((prev) => {
-        const clamped = Math.max(0, Math.min(next, max))
-        // Require pausing on the warning step before jumping straight into flash mode.
-        if (
-          clamped === max &&
-          prev < max - 1 &&
-          !reduceMotion &&
-          !narrow
-        ) {
-          return max - 1
-        }
-        return clamped
-      })
+      setPos((prev) =>
+        nextPitchPos(prev, next, max, { reduceMotion, narrow }),
+      )
     },
     [max, reduceMotion, narrow],
   )
