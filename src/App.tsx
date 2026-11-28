@@ -1,4 +1,5 @@
 import {
+  Component,
   Suspense,
   lazy,
   useCallback,
@@ -6,6 +7,8 @@ import {
   useId,
   useRef,
   useState,
+  type ErrorInfo,
+  type ReactNode,
 } from 'react'
 import {
   DEFAULT_PITCH,
@@ -45,6 +48,58 @@ const PrivacyNotice = lazy(() =>
 const NotFoundPage = lazy(() =>
   import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
 )
+
+function PageChunkFallback() {
+  return (
+    <div className="content-block" aria-busy="true">
+      <div className="content-block__inner">
+        <p className="sr-only" role="status">
+          Loading page
+        </p>
+      </div>
+    </div>
+  )
+}
+
+type ChunkErrorBoundaryProps = {
+  onBack: () => void
+  children: ReactNode
+}
+
+type ChunkErrorBoundaryState = { failed: boolean }
+
+class ChunkErrorBoundary extends Component<
+  ChunkErrorBoundaryProps,
+  ChunkErrorBoundaryState
+> {
+  state: ChunkErrorBoundaryState = { failed: false }
+
+  static getDerivedStateFromError(): ChunkErrorBoundaryState {
+    return { failed: true }
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('lazy page chunk failed', error, info.componentStack)
+  }
+
+  render() {
+    if (this.state.failed) {
+      return (
+        <div className="content-block">
+          <div className="content-block__inner">
+            <p role="alert">This page failed to load.</p>
+            <p>
+              <button type="button" onClick={this.props.onBack}>
+                Back to home
+              </button>
+            </p>
+          </div>
+        </div>
+      )
+    }
+    return this.props.children
+  }
+}
 
 const STORAGE_KEY = 'priusSliderPos'
 const TALLEST_PITCH = PITCHES.reduce((a, b) => (a.weight >= b.weight ? a : b))
@@ -506,33 +561,35 @@ function App() {
             </div>
           </div>
         ) : (
-          <Suspense fallback={null}>
-            {view === 'privacy' ? (
-              <PrivacyNotice
-                storageKey={STORAGE_KEY}
-                onBack={goHome}
-                onGo={goView}
-              />
-            ) : view === 'contact' ? (
-              <ContactPage onBack={goHome} onGo={goView} />
-            ) : view === 'cv' ? (
-              <CvPage onBack={goHome} onGo={goView} />
-            ) : view === 'clips' ? (
-              <ClipsPage
-                onBack={goHome}
-                onGo={goView}
-                onClipChange={handleClipChange}
-              />
-            ) : view === 'events' ? (
-              <EventsPage
-                onBack={goHome}
-                onGo={goView}
-                reduceMotion={reduceMotion}
-              />
-            ) : (
-              <NotFoundPage onBack={goHome} onGo={goView} />
-            )}
-          </Suspense>
+          <ChunkErrorBoundary onBack={goHome}>
+            <Suspense fallback={<PageChunkFallback />}>
+              {view === 'privacy' ? (
+                <PrivacyNotice
+                  storageKey={STORAGE_KEY}
+                  onBack={goHome}
+                  onGo={goView}
+                />
+              ) : view === 'contact' ? (
+                <ContactPage onBack={goHome} onGo={goView} />
+              ) : view === 'cv' ? (
+                <CvPage onBack={goHome} onGo={goView} />
+              ) : view === 'clips' ? (
+                <ClipsPage
+                  onBack={goHome}
+                  onGo={goView}
+                  onClipChange={handleClipChange}
+                />
+              ) : view === 'events' ? (
+                <EventsPage
+                  onBack={goHome}
+                  onGo={goView}
+                  reduceMotion={reduceMotion}
+                />
+              ) : (
+                <NotFoundPage onBack={goHome} onGo={goView} />
+              )}
+            </Suspense>
+          </ChunkErrorBoundary>
         )}
       </main>
 
