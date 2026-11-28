@@ -150,7 +150,8 @@ function homeColdFromDist() {
   }
 
   // Fonts (and other assets) referenced from CSS url(...) — @fontsource never
-  // appears in index.html, only inside the linked stylesheet.
+  // appears in index.html, only inside the linked stylesheet. Vite emits
+  // root-absolute paths like url(/assets/….woff2).
   const cssFiles = files.filter((f) => f.path.endsWith('.css'))
   for (const css of cssFiles) {
     const abs = path.join(root, css.path)
@@ -159,8 +160,15 @@ function homeColdFromDist() {
     for (const m of cssText.matchAll(/url\((['"]?)([^'")]+)\1\)/g)) {
       let ref = m[2].trim()
       if (!ref || ref.startsWith('data:')) continue
-      // Resolve relative to the CSS file under dist/assets/
-      const resolved = path.normalize(path.join(path.dirname(abs), ref))
+      // Skip legacy .woff when .woff2 is also declared; browsers that support
+      // this stack pick woff2 and never fetch the pair.
+      if (/\.woff$/i.test(ref) && !/\.woff2$/i.test(ref)) continue
+      let resolved
+      if (ref.startsWith('/')) {
+        resolved = path.normalize(path.join(distDir, ref.replace(/^\//, '')))
+      } else {
+        resolved = path.normalize(path.join(path.dirname(abs), ref))
+      }
       if (!resolved.startsWith(distDir) || !fs.existsSync(resolved)) continue
       files.push({ path: rel(resolved), bytes: fileSize(resolved) })
     }
