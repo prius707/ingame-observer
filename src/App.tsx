@@ -62,6 +62,8 @@ function PageChunkFallback() {
 }
 
 type ChunkErrorBoundaryProps = {
+  /** Remount / clear error when the active route changes. */
+  resetKey: string
   onBack: () => void
   children: ReactNode
 }
@@ -76,6 +78,12 @@ class ChunkErrorBoundary extends Component<
 
   static getDerivedStateFromError(): ChunkErrorBoundaryState {
     return { failed: true }
+  }
+
+  componentDidUpdate(prev: ChunkErrorBoundaryProps) {
+    if (prev.resetKey !== this.props.resetKey && this.state.failed) {
+      this.setState({ failed: false })
+    }
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
@@ -561,7 +569,7 @@ function App() {
             </div>
           </div>
         ) : (
-          <ChunkErrorBoundary onBack={goHome}>
+          <ChunkErrorBoundary resetKey={view} onBack={goHome}>
             <Suspense fallback={<PageChunkFallback />}>
               {view === 'privacy' ? (
                 <PrivacyNotice
