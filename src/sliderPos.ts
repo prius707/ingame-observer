@@ -9,3 +9,50 @@ export function parseSavedPitch(saved: string | null, count: number): number | n
   if (!Number.isInteger(n) || n < 0 || n >= count) return null
   return n
 }
+
+export type PitchMotionOpts = {
+  reduceMotion: boolean
+  narrow: boolean
+}
+
+/**
+ * Next slider index after a user request. When motion is allowed on a wide
+ * screen, a jump that would enter the flashing max step from below max-1 stops
+ * at max-1 so the photosensitivity warning is shown first.
+ */
+export function nextPitchPos(
+  prev: number,
+  requested: number,
+  max: number,
+  opts: PitchMotionOpts,
+): number {
+  const clamped = Math.max(0, Math.min(requested, max))
+  if (
+    clamped === max &&
+    prev < max - 1 &&
+    !opts.reduceMotion &&
+    !opts.narrow
+  ) {
+    return max - 1
+  }
+  return clamped
+}
+
+/**
+ * Restore a saved pitch for first paint. When flash mode is possible, never
+ * cold-start on max: land on the warning step (max-1) instead (FX-02).
+ */
+export function initialPitchPos(
+  saved: string | null,
+  count: number,
+  opts: PitchMotionOpts,
+  fallback: number,
+): number {
+  const parsed = parseSavedPitch(saved, count)
+  if (parsed == null) return fallback
+  const max = count - 1
+  if (parsed === max && !opts.reduceMotion && !opts.narrow) {
+    return max - 1
+  }
+  return parsed
+}
