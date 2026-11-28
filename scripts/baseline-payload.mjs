@@ -149,6 +149,23 @@ function homeColdFromDist() {
     }
   }
 
+  // Fonts (and other assets) referenced from CSS url(...) — @fontsource never
+  // appears in index.html, only inside the linked stylesheet.
+  const cssFiles = files.filter((f) => f.path.endsWith('.css'))
+  for (const css of cssFiles) {
+    const abs = path.join(root, css.path)
+    if (!fs.existsSync(abs)) continue
+    const cssText = fs.readFileSync(abs, 'utf8')
+    for (const m of cssText.matchAll(/url\((['"]?)([^'")]+)\1\)/g)) {
+      let ref = m[2].trim()
+      if (!ref || ref.startsWith('data:')) continue
+      // Resolve relative to the CSS file under dist/assets/
+      const resolved = path.normalize(path.join(path.dirname(abs), ref))
+      if (!resolved.startsWith(distDir) || !fs.existsSync(resolved)) continue
+      files.push({ path: rel(resolved), bytes: fileSize(resolved) })
+    }
+  }
+
   // Dedupe by path
   const seen = new Set()
   const unique = []
