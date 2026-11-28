@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react'
 import {
   DEFAULT_PITCH,
   PAGE_LINKS,
@@ -17,13 +25,26 @@ import {
   type View,
 } from './paths'
 import { parseSavedPitch } from './sliderPos'
-import { CvPage } from './pages/CvPage'
-import { ClipsPage } from './pages/ClipsPage'
-import { EventsPage } from './pages/EventsPage'
-import { ContactPage } from './pages/ContactPage'
-import { PrivacyNotice } from './pages/PrivacyNotice'
-import { NotFoundPage } from './pages/NotFoundPage'
 import './App.css'
+
+const CvPage = lazy(() =>
+  import('./pages/CvPage').then((m) => ({ default: m.CvPage })),
+)
+const ClipsPage = lazy(() =>
+  import('./pages/ClipsPage').then((m) => ({ default: m.ClipsPage })),
+)
+const EventsPage = lazy(() =>
+  import('./pages/EventsPage').then((m) => ({ default: m.EventsPage })),
+)
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })),
+)
+const PrivacyNotice = lazy(() =>
+  import('./pages/PrivacyNotice').then((m) => ({ default: m.PrivacyNotice })),
+)
+const NotFoundPage = lazy(() =>
+  import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
+)
 
 const STORAGE_KEY = 'priusSliderPos'
 const TALLEST_PITCH = PITCHES.reduce((a, b) => (a.weight >= b.weight ? a : b))
@@ -469,31 +490,7 @@ function App() {
       </header>
 
       <main id="main" className="wrapper" tabIndex={-1}>
-        {view === 'privacy' ? (
-          <PrivacyNotice
-            storageKey={STORAGE_KEY}
-            onBack={goHome}
-            onGo={goView}
-          />
-        ) : view === 'contact' ? (
-          <ContactPage onBack={goHome} onGo={goView} />
-        ) : view === 'cv' ? (
-          <CvPage onBack={goHome} onGo={goView} />
-        ) : view === 'clips' ? (
-          <ClipsPage
-            onBack={goHome}
-            onGo={goView}
-            onClipChange={handleClipChange}
-          />
-        ) : view === 'events' ? (
-          <EventsPage
-            onBack={goHome}
-            onGo={goView}
-            reduceMotion={reduceMotion}
-          />
-        ) : view === 'notfound' ? (
-          <NotFoundPage onBack={goHome} onGo={goView} />
-        ) : (
+        {view === 'home' ? (
           <div className="content-block">
             <div className="content-block__inner">
               <div
@@ -508,6 +505,34 @@ function App() {
               </div>
             </div>
           </div>
+        ) : (
+          <Suspense fallback={null}>
+            {view === 'privacy' ? (
+              <PrivacyNotice
+                storageKey={STORAGE_KEY}
+                onBack={goHome}
+                onGo={goView}
+              />
+            ) : view === 'contact' ? (
+              <ContactPage onBack={goHome} onGo={goView} />
+            ) : view === 'cv' ? (
+              <CvPage onBack={goHome} onGo={goView} />
+            ) : view === 'clips' ? (
+              <ClipsPage
+                onBack={goHome}
+                onGo={goView}
+                onClipChange={handleClipChange}
+              />
+            ) : view === 'events' ? (
+              <EventsPage
+                onBack={goHome}
+                onGo={goView}
+                reduceMotion={reduceMotion}
+              />
+            ) : (
+              <NotFoundPage onBack={goHome} onGo={goView} />
+            )}
+          </Suspense>
         )}
       </main>
 
