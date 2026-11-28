@@ -1,0 +1,933 @@
+{
+  "repo": "/home/t3/projects/ingame-observer",
+  "head": "3752c3e",
+  "generated": "2026-11-28",
+  "method": "git log --no-merges (86 commits) filtered by fix/remove/bug/harden/restore/drop/keep/hide keywords, then every candidate diff read; page-level fixes in 0f2b8dc traced with git log -S against current src. Data and config rules were checked against the real repo and dist/ by .audit/probe-fix-invariants.mjs (results in .audit/probe-results.json). .audit/check-fix-invariants.mjs validates this file's commits, paths, test names, probe results, and counts.",
+  "probe": ".audit/probe-fix-invariants.mjs",
+  "coverage_legend": {
+    "covered": "an existing example-based test asserts the rule's core case",
+    "partial": "a test touches the rule but leaves the failure mode that was fixed unasserted",
+    "none": "no test"
+  },
+  "summary": {
+    "total": 51,
+    "covered": 9,
+    "partial": 7,
+    "none": 35,
+    "property_testable": 41,
+    "visual_or_snapshot_only": 10,
+    "probe_checked": 24,
+    "probe_failing_today": 0,
+    "open_gap_found": "FX-02: session restore can land directly on the flashing step (parseSavedPitch accepts max), bypassing the warning-step pause. Inferred from code, not reproduced in a browser."
+  },
+  "invariants": [
+    {
+      "id": "FX-01",
+      "name": "slider-restore-whole-number",
+      "kind": "logic",
+      "invariant": "A saved slider position is restored only if it is a whole number that indexes a real pitch; anything else falls back to the default.",
+      "broke_on": "sessionStorage priusSliderPos = \"1.5\" passed the old range check, PITCHES[1.5] was undefined, page rendered blank.",
+      "commits": ["71dd977"],
+      "enforced_in": ["src/sliderPos.ts#parseSavedPitch", "src/App.tsx#App (useState initializer)"],
+      "coverage": "covered",
+      "tests": [
+        { "file": "tests/sliderPos.test.ts", "test": "rejects fractional positions (used to crash the page)" },
+        { "file": "tests/sliderPos.test.ts", "test": "rejects out-of-range, empty and junk values" }
+      ],
+      "probe": { "id": "FX-01", "holds_today": true },
+      "property_testable": true,
+      "property": {
+        "generator": "count: int 1..20; saved: oneOf(null, arbitrary string, String(float in -2*count..2*count), String(int), exponent/hex/whitespace-padded numerals)",
+        "assertion": "r = parseSavedPitch(saved, count); r === null || (Number.isInteger(r) && 0 <= r < count). Also: for every int i in [0,count), parseSavedPitch(String(i), count) === i.",
+        "runner": "node:test, pure"
+      }
+    },
+    {
+      "id": "FX-02",
+      "name": "flash-only-after-warning-step",
+      "kind": "safety-a11y",
+      "invariant": "With motion allowed on a wide screen, the black-and-white flash step (pos === max) is reachable only from max-1, where the photosensitivity warning is visible. A direct jump to max stops at max-1 first.",
+      "broke_on": "Dragging or clicking the range input straight to the end entered flash mode without ever rendering the warning shown at max-1.",
+      "commits": ["fe1ea30", "0f2b8dc"],
+      "enforced_in": ["src/App.tsx#updatePos", "src/App.tsx#App (epilepsy-warn render, pos >= max-2 && pos < max)"],
+      "coverage": "none",
+      "tests": [],
+      "probe": null,
+      "property_testable": true,
+      "property": {
+        "generator": "max: int 2..10; reduceMotion, narrow: bool; sequence of requested positions: int -3..max+3, length 1..30, starting from prev in [0,max]",
+        "assertion": "Fold a pure nextPos(prev, requested, {max, reduceMotion, narrow}) over the sequence. Whenever motion is allowed and wide, every transition into max has prev === max-1. Result is always clamped to [0,max].",
+        "runner": "node:test after extracting updatePos's reducer into a pure function (e.g. src/sliderPos.ts)"
+      },
+      "notes": "Open gap: the session-restore path skips updatePos, and parseSavedPitch accepts max. So a reload in a tab left at max starts flashing immediately with no warning step. The property above, applied to the restore path (prev = DEFAULT_PITCH, requested = restored value), would fail today. Inferred from reading src/App.tsx lines 66-74 and 87; not reproduced in a browser."
+    },
+    {
+      "id": "FX-03",
+      "name": "asset-path-same-origin",
+      "kind": "security",
+      "invariant": "assetPath(x) always returns a root-relative same-origin path. It never returns a protocol-relative (//host) URL, a scheme, '..' traversal, a backslash, or a NUL. Unsafe input collapses to the base '/'.",
+      "broke_on": "assetPath('//evil.example/x') stripped one slash and returned '//evil.example/x' (protocol-relative, off-origin). Before 672fdad no validation existed at all ('javascript:...', '../').",
+      "commits": ["672fdad", "0f2b8dc"],
+      "enforced_in": ["src/paths.ts#assetPath", "src/paths.ts#isSafeRelativeAsset"],
+      "coverage": "covered",
+      "tests": [{ "file": "tests/paths.test.ts", "test": "assetPath strips leading slash and blocks traversal or schemes" }],
+      "probe": { "id": "FX-03", "holds_today": true },
+      "property_testable": true,
+      "property": {
+        "generator": "strings built from tokens ['/', '//', '..', '\\\\', '\\0', ':', 'javascript:', 'https:', 'data:', '%2e', letters, digits, '.', '-', '_'] length 0..12",
+        "assertion": "out = assetPath(s); out.startsWith('/') && !out.startsWith('//') && !out.includes('..') && !out.includes('\\\\') && !/^\\/?[a-z][a-z0-9+.-]*:/i.test(out). And for safe s matching /^[A-Za-z0-9._-]+(\\/[A-Za-z0-9._-]+)*$/ without '..', out === '/' + s.",
+        "runner": "node:test, pure"
+      }
+    },
+    {
+      "id": "FX-04",
+      "name": "event-photo-src-local-only",
+      "kind": "security-privacy",
+      "invariant": "An event still renders only from a safe same-origin 'event-photos/...' path. Any remote or unsafe imageUrl yields null (no <img>), never a third-party request.",
+      "broke_on": "EventRow used imageUrl directly when it started with 'http', so visitors fetched Flickr/Smugmug directly (privacy leak, CSP violation after img-src was tightened).",
+      "commits": ["252c50d", "672fdad"],
+      "enforced_in": ["src/paths.ts#eventPhotoSrc", "src/pages/EventsPage.tsx#EventRow"],
+      "coverage": "covered",
+      "tests": [{ "file": "tests/paths.test.ts", "test": "eventPhotoSrc and eventFlagSrc allow only safe same-origin assets" }],
+      "probe": null,
+      "property_testable": true,
+      "property": {
+        "generator": "imageUrl: oneOf('event-photos/' + safe filename, 'event-photos/' + string with '..' or '//' or scheme, arbitrary URL string, http(s) URL)",
+        "assertion": "r = eventPhotoSrc(u); r === null || (r === '/' + u && u.startsWith('event-photos/') && !u.includes('..')).",
+        "runner": "node:test, pure"
+      }
+    },
+    {
+      "id": "FX-05",
+      "name": "outbound-links-https-only",
+      "kind": "security",
+      "invariant": "Photo-credit and other data-driven outbound hrefs are emitted only when they parse as https URLs; otherwise the credit renders as plain text.",
+      "broke_on": "Credit links used event.photo.pageUrl verbatim, so a javascript: or http: value in data would become a live href.",
+      "commits": ["672fdad"],
+      "enforced_in": ["src/paths.ts#httpsUrl", "src/pages/EventsPage.tsx#EventRow"],
+      "coverage": "covered",
+      "tests": [{ "file": "tests/paths.test.ts", "test": "httpsUrl allows only https URLs" }],
+      "probe": null,
+      "property_testable": true,
+      "property": {
+        "generator": "url: oneOf(fc.webUrl with random scheme in [https,http,javascript,data,ftp], arbitrary string)",
+        "assertion": "r = httpsUrl(u); r === null || new URL(r).protocol === 'https:'. For every https webUrl, r !== null.",
+        "runner": "node:test, pure"
+      }
+    },
+    {
+      "id": "FX-06",
+      "name": "clip-asset-names-validated",
+      "kind": "security",
+      "invariant": "clipSrc/clipPoster accept only [A-Za-z0-9._-]+ file stems (else ''), and clipPageUrl accepts only [A-Za-z0-9_-]+ Twitch slugs (else null).",
+      "broke_on": "Clip file and slug strings were interpolated into asset paths and twitch.tv URLs unchecked ('../evil', 'a/b', 'bad/slug').",
+      "commits": ["672fdad"],
+      "enforced_in": ["src/clips.ts#clipSrc", "src/clips.ts#clipPoster", "src/clips.ts#clipPageUrl"],
+      "coverage": "covered",
+      "tests": [{ "file": "tests/clips.test.ts", "test": "clipSrc, clipPoster, and clipPageUrl validate inputs" }],
+      "probe": null,
+      "property_testable": true,
+      "property": {
+        "generator": "s: string over [A-Za-z0-9._-/\\\\:%?#] length 0..20",
+        "assertion": "clipSrc(s) is '' or exactly '/clips/' + s + '.mp4' with s matching the file regex; clipPageUrl(s) is null or 'https://clips.twitch.tv/' + s with s matching the slug regex.",
+        "runner": "node:test, pure"
+      }
+    },
+    {
+      "id": "FX-07",
+      "name": "clip-slug-known-only",
+      "kind": "security",
+      "invariant": "parseClipSlugFromLocation returns a slug from CLIPS or null. It never throws on malformed percent-encoding, and URL junk never reaches canonicals or Twitch links.",
+      "broke_on": "Any /clips/<junk> or #clips/<junk> was decoded and passed through; '%E0%A4%A' threw URIError from decodeURIComponent.",
+      "commits": ["672fdad"],
+      "enforced_in": ["src/clips.ts#parseClipSlugFromLocation"],
+      "coverage": "covered",
+      "tests": [{ "file": "tests/clips.test.ts", "test": "parseClipSlugFromLocation accepts only known slugs from path, hash, or query" }],
+      "probe": { "id": "FX-07", "holds_today": true },
+      "property_testable": true,
+      "property": {
+        "generator": "{pathname, hash, search} each oneOf(empty, '/clips/'+knownSlug, '/clips/'+random percent-junk, '#clips/'+knownSlug, '#clips/'+junk, '?clip='+anything)",
+        "assertion": "does not throw; result === null || CLIPS.some(c => c.slug === result). If hash is '#clips/'+known, result === known (hash precedence).",
+        "runner": "node:test, pure (plain object as Location)"
+      }
+    },
+    {
+      "id": "FX-08",
+      "name": "clip-quote-hidden-when-repeats-title",
+      "kind": "logic",
+      "invariant": "The clip blockquote is suppressed when the quote equals the title after lowercasing and stripping non-letter/digit characters; otherwise it renders.",
+      "broke_on": "Clips like 'PRIUS' and 'Observing kinda good' showed the heading text twice.",
+      "commits": ["8f4af99"],
+      "enforced_in": ["src/clips.ts#clipQuoteRepeatsTitle", "src/pages/ClipsPage.tsx#ClipsPage"],
+      "coverage": "covered",
+      "tests": [{ "file": "tests/clips.test.ts", "test": "clipQuoteRepeatsTitle ignores case and punctuation" }],
+      "probe": { "id": "FX-08", "holds_today": true },
+      "property_testable": true,
+      "property": {
+        "generator": "title: unicode string with at least one letter; quote = title with random case flips and inserted punctuation/whitespace; plus an unrelated quote containing an extra letter",
+        "assertion": "repeats(title, mutated) === true; repeats(title, title + 'x') === false; symmetric in title/quote.",
+        "runner": "node:test, pure"
+      }
+    },
+    {
+      "id": "FX-09",
+      "name": "view-routing",
+      "kind": "logic",
+      "invariant": "Known hashes (#cv, #events, #awards, #clips, #clips/<slug>, #privacy, #contact) win; otherwise the normalized path decides. /contact is the booking view, /awards aliases events, and any unknown path is the branded notfound view, never home.",
+      "broke_on": "Unknown paths fell through to GitHub's default 404 or home (4ff3f1e); /contact rendered the home view (fixed 5383eda).",
+      "commits": ["4ff3f1e", "569695f", "5383eda"],
+      "enforced_in": ["src/paths.ts#viewFromLocation", "src/paths.ts#viewFromPath", "src/paths.ts#viewFromHash", "src/paths.ts#normalizePath"],
+      "coverage": "partial",
+      "tests": [{ "file": "tests/paths.test.ts", "test": "view routing normalizes paths and prioritizes known hashes" }],
+      "probe": null,
+      "property_testable": true,
+      "property": {
+        "generator": "pathname: oneOf(known route + random trailing slashes, '/index.html', random path segments); hash: oneOf('', known hash, '#'+random)",
+        "assertion": "viewFromLocation equals viewFromHash(hash) when non-null else viewFromPath(pathname); viewFromPath(p) === viewFromPath(p + '/'.repeat(k)); random paths outside the route table map to 'notfound'; viewFromPath('/contact') === 'contact'.",
+        "runner": "node:test, pure"
+      },
+      "notes": "Existing test never asserts /contact or #contact, which is the case 5383eda fixed."
+    },
+    {
+      "id": "FX-10",
+      "name": "skip-link-keeps-route",
+      "kind": "a11y",
+      "invariant": "Activating 'Skip to content' moves focus to #main without changing the URL hash, so on a hash-routed URL (e.g. /#events) the current view stays put.",
+      "broke_on": "The plain href='#main' replaced #events with #main, so the hash route was lost.",
+      "commits": ["0f2b8dc"],
+      "enforced_in": ["src/App.tsx#App (skip-link onClick preventDefault)", "src/paths.ts#viewFromHash (#main -> null)"],
+      "coverage": "partial",
+      "tests": [{ "file": "tests/paths.test.ts", "test": "view routing normalizes paths and prioritizes known hashes" }],
+      "probe": null,
+      "property_testable": true,
+      "property": {
+        "generator": "starting URL: any known route as path or hash",
+        "assertion": "after clicking the skip link, location.href is unchanged, the rendered view is unchanged, and document.activeElement.id === 'main'.",
+        "runner": "DOM (Playwright against vite preview or jsdom + React render)"
+      },
+      "notes": "The unit test covers only the routing half (#main falls back to the path). The click behavior is untested."
+    },
+    {
+      "id": "FX-11",
+      "name": "travel-flag-specific-match-first",
+      "kind": "data-logic",
+      "invariant": "Flag lookup tries specific patterns before general ones. 'Kraków Offline Qualifier' is Romania (Bucharest), not Poland. Year-scoped BLAST rules resolve by year. Named-event fallbacks apply only when no city matches.",
+      "broke_on": "Liquipedia audit found wrong flags: the Kraków qualifier showed PL, Red Bull Home Ground #4 showed DE instead of JP, and EPL S4 Finals had no BR flag.",
+      "commits": ["df4dff6"],
+      "enforced_in": ["src/events.ts#eventTravelFlag", "src/events.ts#PLACE_FLAGS", "src/events.ts#NAMED_EVENT_FLAGS"],
+      "coverage": "covered",
+      "tests": [{ "file": "tests/events.test.ts", "test": "eventTravelFlag resolves cities, disambiguates Kraków qualifier, and omits US events" }],
+      "probe": null,
+      "property_testable": true,
+      "property": {
+        "generator": "pairs (general, specific) from PLACE_FLAGS where specific's text contains general's city; random prefix/suffix words",
+        "assertion": "eventTravelFlag(prefix + specificText + suffix) returns the specific rule's flag, i.e. no earlier general pattern shadows a later more specific one. Needs PLACE_FLAGS exported or a table-driven test.",
+        "runner": "node:test, pure"
+      }
+    },
+    {
+      "id": "FX-12",
+      "name": "no-us-venue-flags",
+      "kind": "data",
+      "invariant": "Events held in the US get no travel flag (US cities, VCT Americas league stages, ELEAGUE, EPL Americas/Finals in Dallas). Rows with a non-US city keep that city's flag.",
+      "broke_on": "Before 9ba49ba, US rows showed a US flag; the product rule is international venues only.",
+      "commits": ["9ba49ba"],
+      "enforced_in": ["src/events.ts#PLACE_FLAGS", "src/events.ts#NAMED_EVENT_FLAGS"],
+      "coverage": "partial",
+      "tests": [{ "file": "tests/events.test.ts", "test": "eventTravelFlag resolves cities, disambiguates Kraków qualifier, and omits US events" }],
+      "probe": { "id": "FX-12", "holds_today": true },
+      "property_testable": true,
+      "property": {
+        "generator": "every row of EVENT_YEARS (exhaustive) plus synthetic names: US city or US-league prefix + random suffix without a non-US city",
+        "assertion": "eventTravelFlag(name, year) === null; FLAG table has no 'us' code.",
+        "runner": "node:test, pure"
+      },
+      "notes": "The existing test asserts a single row (Champions Los Angeles 2023). The probe found 31 US-venue rows, none flagged."
+    },
+    {
+      "id": "FX-13",
+      "name": "flag-codes-have-local-svg",
+      "kind": "data-build",
+      "invariant": "Every flag code eventTravelFlag can return is a lowercase ISO alpha-2 code with a shipped public/flags/<code>.svg. Flags render as same-origin images, never regional-indicator emoji.",
+      "broke_on": "Regional-indicator emoji render as letter pairs on Windows (e4cab12). Adding a new code such as 'ro' (df4dff6) without its SVG would render a broken image.",
+      "commits": ["e4cab12", "df4dff6"],
+      "enforced_in": ["src/paths.ts#eventFlagSrc", "src/events.ts#FLAG", "src/pages/EventsPage.tsx#EventFlagMark", "public/flags/"],
+      "coverage": "partial",
+      "tests": [{ "file": "tests/paths.test.ts", "test": "eventPhotoSrc and eventFlagSrc allow only safe same-origin assets" }],
+      "probe": { "id": "FX-13", "holds_today": true },
+      "property_testable": true,
+      "property": {
+        "generator": "all rows of EVENT_YEARS plus every FLAG entry (exhaustive)",
+        "assertion": "for each non-null flag f: /^[a-z]{2}$/.test(f.code) && fs.existsSync(`public/flags/${f.code}.svg`) && eventFlagSrc(f.code) === `/flags/${f.code}.svg`.",
+        "runner": "node:test with fs"
+      },
+      "notes": "The test checks only eventFlagSrc's regex, not that the SVG file exists."
+    },
+    {
+      "id": "FX-14",
+      "name": "clip-index-wraps",
+      "kind": "logic",
+      "invariant": "Clip navigation by any integer offset lands on a valid index: ((i % total) + total) % total, so prev from 0 is last and next from last is 0.",
+      "broke_on": "Keyboard handlers used their own setIndex math, separate from select(), so wrapping and URL sync could diverge (fixed by routing every path through select in 5398c60).",
+      "commits": ["5398c60"],
+      "enforced_in": ["src/pages/ClipsPage.tsx#select"],
+      "coverage": "none",
+      "tests": [],
+      "probe": null,
+      "property_testable": true,
+      "property": {
+        "generator": "total: int 1..50; i: int -1000..1000",
+        "assertion": "w = wrap(i,total); 0 <= w < total && (w - i) % total === 0; wrap(wrap(i)+1) === wrap(i+1).",
+        "runner": "node:test after extracting wrap into src/clips.ts"
+      }
+    },
+    {
+      "id": "FX-15",
+      "name": "clip-url-tracks-visible-clip",
+      "kind": "logic",
+      "invariant": "After any clip change (buttons, arrow keys, random, video ended), the URL names the visible clip in the same mode it arrived in: #clips/<slug> stays hash-based, and /clips/<slug> stays path-based. An unknown or missing slug in the URL is rewritten to the first clip.",
+      "broke_on": "Arrow keys changed the clip without updating the hash (5398c60). Before 672fdad an unknown slug stayed in the URL and flowed into the canonical.",
+      "commits": ["5398c60", "672fdad", "569695f"],
+      "enforced_in": ["src/pages/ClipsPage.tsx#select", "src/pages/ClipsPage.tsx#ClipsPage (mount effect)", "src/paths.ts#usesClipHash", "src/paths.ts#clipPath", "src/clips.ts#clipHash"],
+      "coverage": "none",
+      "tests": [],
+      "probe": null,
+      "property_testable": true,
+      "property": {
+        "generator": "start URL: oneOf('/clips', '/clips/'+known, '/clips/'+junk, '/#clips', '/#clips/'+known); action sequence over {next, prev, random, ended, pick(i)} length 1..15",
+        "assertion": "after each action, parseClipSlugFromLocation(location) === CLIPS[visibleIndex].slug, and the URL mode (hash vs path) equals the start mode.",
+        "runner": "DOM (jsdom + React render of ClipsPage, or Playwright model test)"
+      }
+    },
+    {
+      "id": "FX-16",
+      "name": "arrow-keys-respect-focused-controls",
+      "kind": "a11y",
+      "invariant": "Global arrow-key handlers act only on bare keypresses that no focused control owns. They ignore modifiers, input/textarea/select/contenteditable targets, and the open menu. On Clips they also ignore a focused <video> (so seeking works) and leave ArrowUp/ArrowDown to page scroll.",
+      "broke_on": "Clip arrows fired while typing or with the menu open (5398c60). fe1ea30 used a capture listener that stole ←/→ from focused video controls and hijacked ↑/↓. 0f2b8dc reverted both.",
+      "commits": ["fe1ea30", "5398c60", "0f2b8dc"],
+      "enforced_in": ["src/pages/ClipsPage.tsx#ClipsPage (keydown effect)", "src/App.tsx#App (home slider keydown effect)"],
+      "coverage": "none",
+      "tests": [],
+      "probe": null,
+      "property_testable": true,
+      "property": {
+        "generator": "key in {ArrowLeft, ArrowRight, ArrowUp, ArrowDown, other}; modifiers subset of {meta, ctrl, alt}; target tag in {body, input, textarea, select, video, div[contenteditable]}; menuOpen bool; page in {home, clips}",
+        "assertion": "handler acts (preventDefault + state change) iff no modifiers && target is not editable (and not video on clips) && !menuOpen && (clips: key is Left/Right; home: any arrow). Otherwise defaultPrevented === false and state unchanged.",
+        "runner": "node:test after extracting a pure shouldHandleArrow(eventLike, page, menuOpen) predicate; or DOM"
+      }
+    },
+    {
+      "id": "FX-17",
+      "name": "clip-volume-persists",
+      "kind": "ux",
+      "invariant": "Volume and mute chosen on one clip carry over to the next clip, even though the <video> is remounted (key=clip.file).",
+      "broke_on": "Each clip change remounted the video at the default volume, discarding the user's mute or volume choice.",
+      "commits": ["0f2b8dc"],
+      "enforced_in": ["src/pages/ClipsPage.tsx#applyVolumePref", "src/pages/ClipsPage.tsx#ClipsPage (onVolumeChange, onLoadedMetadata)"],
+      "coverage": "none",
+      "tests": [],
+      "probe": null,
+      "property_testable": true,
+      "property": {
+        "generator": "sequence of {setVolume(v in [0,1]), toggleMute, next, prev, random} length 1..20",
+        "assertion": "after every clip change, video.volume and video.muted equal the last values the user set (or the defaults if never set).",
+        "runner": "DOM (Playwright; jsdom lacks media)"
+      }
+    },
+    {
+      "id": "FX-18",
+      "name": "document-meta-tracks-view-and-clip",
+      "kind": "seo",
+      "invariant": "document.title, the description, the canonical, and og/twitter title and description always describe the current view, and on Clips the visible clip (clipPageMeta). Canonical uses only a known slug.",
+      "broke_on": "Meta was set once per view, so after switching clips the tab title, canonical, and OG still named the first clip.",
+      "commits": ["569695f", "0f2b8dc"],
+      "enforced_in": ["src/App.tsx#setDocumentMeta", "src/App.tsx#handleClipChange", "src/siteMeta.ts#clipPageMeta", "src/paths.ts#canonicalForView"],
+      "coverage": "partial",
+      "tests": [{ "file": "tests/paths.test.ts", "test": "canonicalForView and clip helpers build expected URLs" }],
+      "probe": null,
+      "property_testable": true,
+      "property": {
+        "generator": "sequence of navigations over views and clip indices",
+        "assertion": "after each step, document.title === (clip ? clipPageMeta(clip).title : PAGE_TITLES[view]) and link[rel=canonical].href === canonicalForView(view, clip?.slug).",
+        "runner": "DOM (jsdom + React render of App)"
+      },
+      "notes": "Only the canonicalForView string builder is tested."
+    },
+    {
+      "id": "FX-19",
+      "name": "events-pin-overrides-hover",
+      "kind": "ui-state",
+      "invariant": "Exactly one Events row is active: the pinned row if any, else the hovered row. Hover-out never clears a pin. Re-clicking the pinned row clears both. Escape clears both. A pointer-down outside a row clears only the pin. With reduced motion, photos render inline and the same rules hold.",
+      "broke_on": "Hover and pin shared one state, so moving the mouse off a clicked row (or a touch emulating hover) dropped the pinned still. Mobile, keyboard, and reduced-motion paths disagreed.",
+      "commits": ["0f2b8dc"],
+      "enforced_in": ["src/pages/EventsPage.tsx#EventsPage (pinnedId, hoveredId, activeId)"],
+      "coverage": "none",
+      "tests": [],
+      "probe": null,
+      "property_testable": true,
+      "property": {
+        "generator": "rows: 2..6 ids; command sequence over {hoverStart(id), hoverEnd(id) then advance 150ms, togglePin(id), escape, pointerDownOutside} length 1..40",
+        "assertion": "model-based: active === (pinned ?? hovered); after hoverEnd of any row, pinned is unchanged; after escape, active === null; after togglePin(pinned), active === null.",
+        "runner": "node:test after extracting a selection reducer; or DOM with fake timers"
+      }
+    },
+    {
+      "id": "FX-20",
+      "name": "menu-drawer-focus-and-toggle",
+      "kind": "a11y",
+      "invariant": "While the mobile drawer is open, Tab and Shift+Tab cycle among the toggle and the drawer's links and buttons only. Escape closes it and focus returns to the toggle. The toggle stays visible, with aria-expanded and aria-label ('Open menu'/'Close menu') matching the state.",
+      "broke_on": "The open-menu button disappeared behind the drawer (ef111c3). Focus could Tab out of the open drawer into the page behind it (0f2b8dc).",
+      "commits": ["ef111c3", "5383eda", "0f2b8dc"],
+      "enforced_in": ["src/App.tsx#App (menuOpen keydown effect, menuToggleRef)"],
+      "coverage": "none",
+      "tests": [],
+      "probe": null,
+      "property_testable": true,
+      "property": {
+        "generator": "sequence of {Tab, Shift+Tab, Escape, toggleClick} length 1..30 on a narrow viewport",
+        "assertion": "while open: document.activeElement is the toggle or inside the drawer; toggle.ariaExpanded === String(open); after Escape: closed and activeElement === toggle.",
+        "runner": "DOM (Playwright at 375px width)"
+      }
+    },
+    {
+      "id": "FX-21",
+      "name": "chat-name-contrast-aa",
+      "kind": "a11y",
+      "invariant": "Every chat ticker username color has a WCAG contrast ratio of at least 4.5:1 against the black ticker background.",
+      "broke_on": "Dark username colors (#1f8a70, #2a6fdb, ...) were unreadable on black.",
+      "commits": ["0f2b8dc"],
+      "enforced_in": ["src/chatLines.ts#CHAT_LINES"],
+      "coverage": "covered",
+      "tests": [{ "file": "tests/chatLines.test.ts", "test": "all chat username colors meet WCAG AA contrast (>= 4.5:1) on pure black" }],
+      "probe": null,
+      "property_testable": true,
+      "property": {
+        "generator": "exhaustive over CHAT_LINES (already property-shaped)",
+        "assertion": "contrast(line.color, '#000') >= 4.5 and color matches /^#[0-9a-f]{6}$/i.",
+        "runner": "node:test, pure (existing)"
+      }
+    },
+    {
+      "id": "FX-22",
+      "name": "chat-ticker-seamless-and-read-once",
+      "kind": "a11y",
+      "invariant": "The marquee track renders CHAT_LINES twice in identical order, so the loop has no seam. The second copy is aria-hidden with empty emote alt text, so screen readers announce each line once. With reduced motion the track does not animate.",
+      "broke_on": "Screen readers read every line twice; the loop showed a visible seam; motion ignored prefers-reduced-motion.",
+      "commits": ["0f2b8dc"],
+      "enforced_in": ["src/components/ChatTicker.tsx#ChatTicker", "src/App.css (.chat-ticker__track, reduced-motion media query)"],
+      "coverage": "none",
+      "tests": [],
+      "probe": null,
+      "property_testable": true,
+      "property": {
+        "generator": "exhaustive over CHAT_LINES; optionally random line lists fed to a pure track builder",
+        "assertion": "rendered <li> count === 2*N; items[i] and items[i+N] have the same text; exactly N items lack aria-hidden; every <img> inside aria-hidden items has alt=''.",
+        "runner": "node:test with react-dom/server renderToStaticMarkup (needs a TSX loader such as tsx or esbuild-register)"
+      }
+    },
+    {
+      "id": "FX-23",
+      "name": "chat-emotes-used-and-shipped",
+      "kind": "data-build",
+      "invariant": "CHAT_EMOTES, the emotes referenced in CHAT_LINES, and public/emotes/*.webp are the same set: no unused emote, no missing file, no orphan file.",
+      "broke_on": "EZ, NODDERS, and AlienPls were configured and shipped but never used (dead weight in the deploy).",
+      "commits": ["0f2b8dc"],
+      "enforced_in": ["src/chatLines.ts#CHAT_EMOTES", "public/emotes/"],
+      "coverage": "partial",
+      "tests": [{ "file": "tests/chatLines.test.ts", "test": "emoteSrc builds local webp path and all configured emotes are used" }],
+      "probe": { "id": "FX-23", "holds_today": true },
+      "property_testable": true,
+      "property": {
+        "generator": "exhaustive",
+        "assertion": "set(CHAT_EMOTES) == set(used in CHAT_LINES) == set(basename of public/emotes/*.webp).",
+        "runner": "node:test with fs"
+      },
+      "notes": "The test checks that configured emotes are used, but not that files exist or that no orphans remain."
+    },
+    {
+      "id": "FX-24",
+      "name": "event-rows-unique",
+      "kind": "data",
+      "invariant": "Within a year, event names are unique, so row ids (`${year}-${name}`) and React keys are unique. A '<Parent> Showmatch' row never coexists with its parent event in the same year.",
+      "broke_on": "Duplicate 'Ludwig x Tarik Invitational 2 Showmatch' and 'Red Bull Home Ground #4 Showmatch' rows (5d03faf); duplicate 2026 Americas Stage 2 rows (ac4ee9c re-added, df4dff6 merged). A duplicate row id makes both rows light up together and breaks React reconciliation.",
+      "commits": ["5d03faf", "ac4ee9c", "df4dff6"],
+      "enforced_in": ["src/events.ts#EVENT_YEARS", "src/pages/EventsPage.tsx#EventsPage (rowId)"],
+      "coverage": "none",
+      "tests": [],
+      "probe": { "id": "FX-24", "holds_today": true },
+      "property_testable": true,
+      "property": {
+        "generator": "exhaustive over EVENT_YEARS; also filterEventYears output for every (game, range, emmyOnly) combination",
+        "assertion": "no duplicate `${year}-${name}`; no row matching /Showmatch$/ whose name starts with another same-year row's name. Do NOT fail on plain name-prefix pairs: the probe found 7 legitimate ones (e.g. 'PGL Major Kraków' and its 'Offline Qualifier').",
+        "runner": "node:test, pure"
+      }
+    },
+    {
+      "id": "FX-25",
+      "name": "event-photos-self-hosted-and-present",
+      "kind": "data-privacy",
+      "invariant": "Every event photo imageUrl is an 'event-photos/<file>' path accepted by eventPhotoSrc, and the file exists in public/event-photos. Every credit pageUrl is https.",
+      "broke_on": "Stills were hot-linked from Flickr/Smugmug (252c50d). 0f2b8dc deleted unused stills; deleting a still still referenced by data would silently drop the photo.",
+      "commits": ["252c50d", "672fdad", "0f2b8dc"],
+      "enforced_in": ["src/events.ts#EVENT_YEARS", "src/paths.ts#eventPhotoSrc", "scripts/mirror-event-photos.py"],
+      "coverage": "partial",
+      "tests": [{ "file": "tests/paths.test.ts", "test": "eventPhotoSrc and eventFlagSrc allow only safe same-origin assets" }],
+      "probe": { "id": "FX-25", "holds_today": true },
+      "property_testable": true,
+      "property": {
+        "generator": "exhaustive over rows with photo",
+        "assertion": "eventPhotoSrc(imageUrl) !== null && fs.existsSync('public/' + imageUrl) && (pageUrl == null || httpsUrl(pageUrl) !== null). Also every file in public/event-photos is referenced (orphan check).",
+        "runner": "node:test with fs"
+      }
+    },
+    {
+      "id": "FX-26",
+      "name": "event-still-attached-once",
+      "kind": "data",
+      "invariant": "Each event still (imageUrl / photo id) is attached to at most one event row.",
+      "broke_on": "The 2020 BLAST London still sat on 'Spring Finals' instead of 'Spring Regular Season'; ESL Pro League Americas rows carried misattributed photos; London and Santiago stills were swapped (df4dff6, 5b3d499).",
+      "commits": ["df4dff6", "5b3d499", "0846d80"],
+      "enforced_in": ["src/events.ts#EVENT_YEARS"],
+      "coverage": "none",
+      "tests": [],
+      "probe": { "id": "FX-26", "holds_today": true },
+      "property_testable": true,
+      "property": {
+        "generator": "exhaustive",
+        "assertion": "imageUrl and photo.id are unique across rows. Stronger, optional: a photo whose title contains a 4-digit year sits in a row of that year.",
+        "runner": "node:test, pure"
+      },
+      "notes": "Uniqueness catches a copy-paste misattribution. It cannot catch a still that is unique but on the wrong row."
+    },
+    {
+      "id": "FX-27",
+      "name": "events-2026-pinned-order",
+      "kind": "data-editorial",
+      "invariant": "The 2026 rows follow the operator-specified order (currently Champions Shanghai, Masters London, Masters Santiago, Americas Stage 2 São Paulo, Stage 1, Kickoff, THE CS MINOR).",
+      "broke_on": "Five commits in one day flip-flopped the 2026 order and re-added a duplicate Stage 2 row (797cddc, d528d01, 33e17e4, 00d6816, ac4ee9c). df4dff6 then reordered again.",
+      "commits": ["797cddc", "d528d01", "33e17e4", "00d6816", "ac4ee9c", "df4dff6"],
+      "enforced_in": ["src/events.ts#EVENT_YEARS"],
+      "coverage": "none",
+      "tests": [],
+      "probe": { "id": "FX-27", "holds_today": true },
+      "property_testable": false,
+      "property": {
+        "generator": "n/a",
+        "assertion": "Example/snapshot test pinning the 2026 name list. No general ordering rule exists: the order is editorial, not chronological.",
+        "runner": "node:test snapshot"
+      }
+    },
+    {
+      "id": "FX-28",
+      "name": "counter-strike-naming",
+      "kind": "copy",
+      "invariant": "Site-authored copy (index.html meta, siteMeta, data.tsx, page components, event row names) says 'Counter-Strike', never 'CS2' or 'CS:GO'. Third-party photo gallery titles are exempt.",
+      "broke_on": "Meta descriptions and the OG image said 'CS2' (fb845ea, 142e08d).",
+      "commits": ["fb845ea", "142e08d"],
+      "enforced_in": ["index.html", "src/siteMeta.ts", "src/data.tsx", "public/og-image.jpg"],
+      "coverage": "none",
+      "tests": [],
+      "probe": { "id": "FX-28", "holds_today": true },
+      "property_testable": true,
+      "property": {
+        "generator": "exhaustive over every string export of siteMeta/data plus event names and index.html text",
+        "assertion": "!/\\bCS2\\b|CS:GO|\\bCSGO\\b/.test(s).",
+        "runner": "node:test with fs (or an oxlint/grep CI step)"
+      }
+    },
+    {
+      "id": "FX-29",
+      "name": "csp-meta-matches-header",
+      "kind": "security-config",
+      "invariant": "The <meta> CSP in index.html and the _headers CSP have identical directives, except frame-ancestors 'none', which appears only in _headers (browsers ignore it in meta and log an error).",
+      "broke_on": "The meta CSP carried frame-ancestors, causing console errors (7b6fbdd). Later CSP edits had to be mirrored by hand in two files (252c50d, 672fdad).",
+      "commits": ["7b6fbdd", "252c50d", "672fdad"],
+      "enforced_in": ["index.html", "public/_headers", "docs/cloudflare-headers.md"],
+      "coverage": "none",
+      "tests": [],
+      "probe": { "id": "FX-29", "holds_today": true },
+      "property_testable": true,
+      "property": {
+        "generator": "parse both CSP strings into directive maps (exhaustive)",
+        "assertion": "!meta.has('frame-ancestors') && header.get('frame-ancestors') === \"'none'\" && for every other directive d, meta.get(d) === header.get(d).",
+        "runner": "node:test with fs"
+      }
+    },
+    {
+      "id": "FX-30",
+      "name": "csp-first-party-only",
+      "kind": "security-privacy",
+      "invariant": "Every CSP fetch directive allows only 'self', data:, 'none' (and 'unsafe-inline' for style). This keeps the privacy notice's claims true: stills and clips are self-hosted, and no analytics beacon (e.g. cloudflareinsights) can load.",
+      "broke_on": "img-src allowed Flickr/Smugmug/ESL hosts (252c50d removed them). The privacy notice twice overstated or understated analytics relative to what CSP and the zone allowed (346a655, d72261a).",
+      "commits": ["252c50d", "672fdad", "bef47be", "346a655", "d72261a"],
+      "enforced_in": ["index.html", "public/_headers", "src/pages/PrivacyNotice.tsx"],
+      "coverage": "none",
+      "tests": [],
+      "probe": { "id": "FX-30", "holds_today": true },
+      "property_testable": true,
+      "property": {
+        "generator": "exhaustive over directives ending in -src in both CSPs",
+        "assertion": "every source token is in {'self', 'none', data:, 'unsafe-inline', mailto:}; script-src-attr, frame-src, worker-src, object-src are 'none'.",
+        "runner": "node:test with fs"
+      }
+    },
+    {
+      "id": "FX-31",
+      "name": "single-animated-favicon",
+      "kind": "config",
+      "invariant": "index.html declares exactly one rel=icon: the GIF favicon with a ?v=N cache-buster. No competing static PNG icon exists for Chromium to prefer.",
+      "broke_on": "A PNG rel=icon alongside the GIF made Chromium show the static icon; a Pillow re-encode broke GIF frame disposal (26f2f1e); the CDN kept the old icon until cache-busted (8409a6b bumped to v=3).",
+      "commits": ["26f2f1e", "8409a6b", "0f2b8dc"],
+      "enforced_in": ["index.html", "public/favicon.gif"],
+      "coverage": "none",
+      "tests": [],
+      "probe": { "id": "FX-31", "holds_today": true },
+      "property_testable": true,
+      "property": {
+        "generator": "exhaustive over <link rel=icon> in index.html and built dist/*.html",
+        "assertion": "count === 1, type === 'image/gif', href matches /favicon\\.gif\\?v=\\d+/, and public/favicon.png does not exist.",
+        "runner": "node:test with fs"
+      }
+    },
+    {
+      "id": "FX-32",
+      "name": "referenced-assets-exist",
+      "kind": "build",
+      "invariant": "Every literal assetPath('...') in src, every %BASE_URL% reference in index.html, and every clip file stem (mp4 and jpg) resolves to a file in public/. Renamed or cache-busted assets update every reference.",
+      "broke_on": "The Liquipedia icon was renamed to bust the CDN cache (ddbf52f). 0f2b8dc and 5383eda deleted unused assets (favicon.png, icon-liquipedia.svg, 404 GIFs, emotes), each of which would 404 if still referenced.",
+      "commits": ["ddbf52f", "5383eda", "0f2b8dc"],
+      "enforced_in": ["src/paths.ts#assetPath", "src/clipsData.ts#CLIPS", "public/"],
+      "coverage": "none",
+      "tests": [],
+      "probe": { "id": "FX-32", "holds_today": true },
+      "property_testable": true,
+      "property": {
+        "generator": "exhaustive: regex-extract assetPath literals from src/**/*.{ts,tsx,css}, %BASE_URL% refs from index.html, CLIPS[].file x {mp4,jpg}",
+        "assertion": "fs.existsSync('public/' + ref) for each.",
+        "runner": "node:test with fs"
+      }
+    },
+    {
+      "id": "FX-33",
+      "name": "static-route-files-200",
+      "kind": "build",
+      "invariant": "The build emits a real HTML file for every shareable route: <folder>.html for each SPA folder except clips, clips/index.html, clips/<slug>.html for every clip, and 404.html. The sitemap lists every route and every clip with URL-encoded slugs. GitHub Pages therefore serves 200 for /cv, /events, /clips/<slug>, with no 404 status or 301 to a trailing slash.",
+      "broke_on": "Deep links got GitHub Pages' 404 status (569695f added route folders). /cv 301-redirected to /cv/ until 0f2b8dc emitted extensionless .html files. Sitemap slugs were not encoded.",
+      "commits": ["4ff3f1e", "569695f", "5383eda", "0f2b8dc"],
+      "enforced_in": ["vite.config.ts#spaStaticPages", "vite.config.ts#writeSitemap", "src/siteMeta.ts#SPA_FOLDERS"],
+      "coverage": "none",
+      "tests": [],
+      "probe": { "id": "FX-33", "holds_today": true },
+      "property_testable": true,
+      "property": {
+        "generator": "exhaustive over SPA_FOLDERS and CLIPS after npm run build",
+        "assertion": "each expected file exists in dist/; set(sitemap <loc>) === set(expected canonical URLs).",
+        "runner": "node:test over dist/ (run after build in CI)"
+      }
+    },
+    {
+      "id": "FX-34",
+      "name": "per-route-meta",
+      "kind": "seo-build",
+      "invariant": "Each built route page carries its own title, description, and canonical from siteMeta (/awards shares events' meta and canonicalizes to /events). 404.html is noindex with the root canonical. Each clip page uses that clip's poster as og:image and drops the stale og:image:width/height inherited from the default image.",
+      "broke_on": "Every route shipped index.html's home meta, so all pages had the same title and canonical (5383eda). Clip pages reused the site OG image dimensions after the image changed (0f2b8dc).",
+      "commits": ["5383eda", "0f2b8dc"],
+      "enforced_in": ["vite.config.ts#applyPageMeta", "vite.config.ts#metaForFolder", "src/siteMeta.ts#PAGE_TITLES", "src/siteMeta.ts#clipPageMeta"],
+      "coverage": "none",
+      "tests": [],
+      "probe": { "id": "FX-34", "holds_today": true },
+      "property_testable": true,
+      "property": {
+        "generator": "exhaustive over dist/*.html and dist/clips/*.html",
+        "assertion": "title === PAGE_TITLES[view]; canonical matches route; titles pairwise distinct except awards/events; 404 has robots noindex; clip pages have no og:image:width|height and og:image ends with `${clip.file}.jpg`.",
+        "runner": "node:test over dist/"
+      }
+    },
+    {
+      "id": "FX-35",
+      "name": "build-meta-escaped",
+      "kind": "security-build",
+      "invariant": "Any string injected into built HTML meta (title, description, canonical, og/twitter, robots, image alt) round-trips exactly. &, \" and < are entity-escaped, and $-sequences ($&, $1, $$) are not interpreted as String.replace patterns.",
+      "broke_on": "applyPageMeta interpolated raw strings into replace() templates, so a '\"' in a clip quote would break out of content=\"...\" and a '$&' would duplicate matched text (672fdad).",
+      "commits": ["672fdad"],
+      "enforced_in": ["vite.config.ts#escapeHtml", "vite.config.ts#replaceCaptured", "vite.config.ts#applyPageMeta"],
+      "coverage": "none",
+      "tests": [],
+      "probe": { "id": "FX-35", "holds_today": true },
+      "property_testable": true,
+      "property": {
+        "generator": "meta values: arbitrary unicode strings biased toward '\"', '<', '>', '&', '$&', '$1', '$$', '$`', \"$'\"",
+        "assertion": "decode(extract(applyPageMeta(template, meta), field)) === meta[field] for each field, and the output still contains exactly one <title> and one canonical link.",
+        "runner": "node:test after exporting applyPageMeta/escapeHtml from a module that vite.config.ts imports"
+      },
+      "notes": "The probe confirmed only that the real clip and home strings round-trip through dist/. The adversarial property needs the helpers exported."
+    },
+    {
+      "id": "FX-36",
+      "name": "json-ld-no-script-breakout",
+      "kind": "security-build",
+      "invariant": "The Person JSON-LD is injected once per page, with every '<' escaped as \\u003c, so no data value can close the <script> element. It parses back equal to PERSON_JSON_LD.",
+      "broke_on": "JSON-LD used to be inserted at runtime (main.tsx). 0f2b8dc moved it to build time; without the escape a value containing '</script>' would break out of the block.",
+      "commits": ["0f2b8dc"],
+      "enforced_in": ["vite.config.ts#spaStaticPages (transformIndexHtml)", "src/siteMeta.ts#PERSON_JSON_LD_TEXT"],
+      "coverage": "none",
+      "tests": [],
+      "probe": { "id": "FX-36", "holds_today": true },
+      "property_testable": true,
+      "property": {
+        "generator": "JSON objects with string leaves drawn from strings containing '</script>', '<!--', '<', U+2028",
+        "assertion": "html = inject(obj); exactly one ld+json block; block text has no '</'; JSON.parse(block) deep-equals obj.",
+        "runner": "node:test after extracting the injector into an importable helper"
+      }
+    },
+    {
+      "id": "FX-37",
+      "name": "discord-redirect-no-script",
+      "kind": "security",
+      "invariant": "/discord redirects with meta refresh only. It has no <script>, CSP default-src 'none', no-referrer, and an https target.",
+      "broke_on": "The page used an inline location.replace script, which the site CSP (script-src 'self') forbids and which widened the attack surface (672fdad).",
+      "commits": ["558176e", "672fdad"],
+      "enforced_in": ["public/discord/index.html"],
+      "coverage": "none",
+      "tests": [],
+      "probe": { "id": "FX-37", "holds_today": true },
+      "property_testable": true,
+      "property": {
+        "generator": "exhaustive over public/**/*.html (generalize: no static HTML has inline script)",
+        "assertion": "!/<script/i.test(html); CSP default-src 'none'; refresh URL passes httpsUrl.",
+        "runner": "node:test with fs"
+      }
+    },
+    {
+      "id": "FX-38",
+      "name": "headers-file-syntax",
+      "kind": "config",
+      "invariant": "Every line of public/_headers is blank, a '#' comment, an unindented URL pattern starting with '/', or an indented 'Name: value' header.",
+      "broke_on": "A '/* ... */' comment block was parsed by Cloudflare/Netlify as a '/*' rule whose 'headers' were the comment text (0f2b8dc).",
+      "commits": ["252c50d", "0f2b8dc"],
+      "enforced_in": ["public/_headers"],
+      "coverage": "none",
+      "tests": [],
+      "probe": { "id": "FX-38", "holds_today": true },
+      "property_testable": true,
+      "property": {
+        "generator": "exhaustive over lines",
+        "assertion": "each line matches /^$|^#|^\\/\\S*$|^\\s+[A-Za-z-]+:\\s?\\S/; header names are valid tokens; each rule block has at least one header.",
+        "runner": "node:test with fs"
+      }
+    },
+    {
+      "id": "FX-39",
+      "name": "ci-pinned-least-privilege",
+      "kind": "ci",
+      "invariant": "Every 'uses:' in the Pages workflow is pinned to a 40-hex commit SHA. The workflow-level permission is contents: read; id-token: write exists only on the deploy job. Checkout does not persist credentials. Lint and tests run before build. Pull requests build but never upload or deploy.",
+      "broke_on": "Floating @v4 tags and workflow-wide id-token/pages write (d0b3b15); credentials persisted on checkout (672fdad); no tests in CI (71dd977); PRs got no lint/test signal (0f2b8dc).",
+      "commits": ["d0b3b15", "672fdad", "71dd977", "0f2b8dc"],
+      "enforced_in": [".github/workflows/deploy-pages.yml"],
+      "coverage": "none",
+      "tests": [],
+      "probe": { "id": "FX-39", "holds_today": true },
+      "property_testable": true,
+      "property": {
+        "generator": "exhaustive over workflow YAML (parse with a YAML lib rather than regex)",
+        "assertion": "all uses match /@[0-9a-f]{40}$/; permissions as stated; steps include npm run lint and npm test before npm run build; upload and deploy carry if: github.event_name != 'pull_request'.",
+        "runner": "node:test with a YAML parser, or zizmor/actionlint in CI"
+      }
+    },
+    {
+      "id": "FX-40",
+      "name": "mirror-map-merge",
+      "kind": "script-idempotency",
+      "invariant": "Re-running scripts/mirror-event-photos.py never drops entries from scripts/event-photo-map.json. The new map is old ∪ newly mirrored URLs, and a malformed map file is treated as empty rather than crashing.",
+      "broke_on": "After the first run rewrote events.ts to local paths, a re-run found no http URLs and overwrote the map with {}, losing the remote-to-local provenance (0f2b8dc).",
+      "commits": ["252c50d", "0f2b8dc"],
+      "enforced_in": ["scripts/mirror-event-photos.py#main"],
+      "coverage": "none",
+      "tests": [],
+      "probe": null,
+      "property_testable": true,
+      "property": {
+        "generator": "existing map: dict of random https URL -> filename (or invalid JSON); events.ts imageUrls: mix of local 'event-photos/x' and http URLs",
+        "assertion": "keys(old) ⊆ keys(new); running twice yields the same map (idempotent).",
+        "runner": "pytest + hypothesis after extracting the merge into a pure function with downloads stubbed"
+      }
+    },
+    {
+      "id": "FX-41",
+      "name": "payload-budget",
+      "kind": "perf",
+      "invariant": "No event still exceeds 500 KB. Clip MP4s are 480p/30 re-encodes, the favicon stays small (34 KB today), and unused large media (4.6 MB of 404 GIFs) does not ship.",
+      "broke_on": "Two stills at 1.1 MB and 827 KB, an 85 KB favicon (8409a6b), fat clip MP4s (d7a03a4, 569695f), 4.6 MB of unused GIFs (5383eda).",
+      "commits": ["8409a6b", "d7a03a4", "569695f", "5383eda"],
+      "enforced_in": ["public/event-photos/", "public/clips/", "public/favicon.gif"],
+      "coverage": "none",
+      "tests": [],
+      "probe": { "id": "FX-41", "holds_today": true },
+      "property_testable": true,
+      "property": {
+        "generator": "exhaustive over public/ media files",
+        "assertion": "stat(still).size <= 500 KiB; favicon <= ~40 KiB; clips <= a chosen cap (largest today: xray-toggle.mp4 at 5713 KiB) and, with ffprobe, height <= 480 and fps <= 30.",
+        "runner": "node:test with fs (ffprobe optional); see untracked scripts/baseline-payload.mjs"
+      }
+    },
+    {
+      "id": "FX-42",
+      "name": "clip-downloads-hidden",
+      "kind": "ux-config",
+      "invariant": "Clip <video> elements expose no download, remote-playback, or picture-in-picture affordances, and block the context menu and dragging.",
+      "broke_on": "Native controls offered a Download menu item for the self-hosted clips (4ff3f1e).",
+      "commits": ["4ff3f1e", "0f2b8dc"],
+      "enforced_in": ["src/pages/ClipsPage.tsx#ClipsPage (<video> props and effect)"],
+      "coverage": "none",
+      "tests": [],
+      "probe": null,
+      "property_testable": true,
+      "property": {
+        "generator": "every clip index",
+        "assertion": "rendered video has controlsList containing nodownload and noremoteplayback, disablePictureInPicture, and disableRemotePlayback.",
+        "runner": "node:test with renderToStaticMarkup (TSX loader) or DOM"
+      }
+    },
+    {
+      "id": "FX-43",
+      "name": "no-ref-read-during-render",
+      "kind": "lint",
+      "invariant": "Components never read ref.current during render (only in effects and handlers).",
+      "broke_on": "style={{ minHeight: sizeGuideRef.current?.offsetHeight }} read a ref during render, giving stale layout and violating React rules (0f2b8dc).",
+      "commits": ["0f2b8dc"],
+      "enforced_in": ["src/App.tsx"],
+      "coverage": "none",
+      "tests": [],
+      "probe": null,
+      "property_testable": false,
+      "property": {
+        "generator": "n/a",
+        "assertion": "Enforce with a lint rule (eslint-plugin-react-hooks 'refs' / React Compiler lint). .oxlintrc.json enables only react/rules-of-hooks today, which does not catch this.",
+        "runner": "lint"
+      }
+    },
+    {
+      "id": "FX-44",
+      "name": "clip-nav-contrast-dark",
+      "kind": "visual",
+      "invariant": "Clip prev/next buttons are white with black glyphs on dark pages (explicit color, not inherited).",
+      "broke_on": "color: inherit made the arrows white-on-white in dark mode (fe1ea30, 5398c60, 2ff6633).",
+      "commits": ["fe1ea30", "5398c60", "2ff6633"],
+      "enforced_in": ["src/App.css (.clip-nav-btn, .home--dark .clip-nav-btn)"],
+      "coverage": "none",
+      "tests": [],
+      "probe": null,
+      "property_testable": false,
+      "property": { "generator": "n/a", "assertion": "Playwright: computed color vs background contrast >= 4.5 for .clip-nav-btn in dark mode.", "runner": "DOM visual" }
+    },
+    {
+      "id": "FX-45",
+      "name": "safe-area-insets",
+      "kind": "visual",
+      "invariant": "Fixed HUD elements (404 numeral and back pill, slider bar, warnings) pad by env(safe-area-inset-*) on every edge they touch.",
+      "broke_on": "Landscape notches covered the 404 numeral and back pill (5398c60).",
+      "commits": ["5398c60", "0f2b8dc"],
+      "enforced_in": ["src/App.css (--safe-left/right/bottom usages)"],
+      "coverage": "none",
+      "tests": [],
+      "probe": null,
+      "property_testable": false,
+      "property": { "generator": "n/a", "assertion": "Playwright with emulated insets: HUD bounding boxes stay inside the safe area.", "runner": "DOM visual" }
+    },
+    {
+      "id": "FX-46",
+      "name": "ios-slider-track-visible",
+      "kind": "visual",
+      "invariant": "The hard-sell range track is painted on the input itself, so iOS Safari shows it, and the bar sits above the iOS toolbar.",
+      "broke_on": "iOS Safari skipped ::-webkit-slider-runnable-track, so the slider was invisible on iPhone (18b18e4).",
+      "commits": ["18b18e4"],
+      "enforced_in": ["src/App.css (#slider)"],
+      "coverage": "none",
+      "tests": [],
+      "probe": null,
+      "property_testable": false,
+      "property": { "generator": "n/a", "assertion": "WebKit Playwright screenshot at iPhone viewport shows the track.", "runner": "DOM visual (webkit)" }
+    },
+    {
+      "id": "FX-47",
+      "name": "events-copy-readable-over-stills",
+      "kind": "visual",
+      "invariant": "While a hover still is showing, Events headings, filters, years, and Emmy tags sit on a scrim or backing with a text shadow, so they stay readable.",
+      "broke_on": "Bright trophy photos washed out the page copy (fed695d).",
+      "commits": ["fed695d"],
+      "enforced_in": ["src/App.css (.events-page:has(.award.is-active))"],
+      "coverage": "none",
+      "tests": [],
+      "probe": null,
+      "property_testable": false,
+      "property": { "generator": "n/a", "assertion": "Playwright: sample text contrast over the brightest still.", "runner": "DOM visual" }
+    },
+    {
+      "id": "FX-48",
+      "name": "invert-mode-book-contrast",
+      "kind": "visual",
+      "invariant": "The header Book/Email control stays legible while the body is in invert (flash) mode.",
+      "broke_on": "The BOOK button disappeared against the inverted background (0f2b8dc).",
+      "commits": ["0f2b8dc"],
+      "enforced_in": ["src/App.css (body.invert .header-contact)"],
+      "coverage": "none",
+      "tests": [],
+      "probe": null,
+      "property_testable": false,
+      "property": { "generator": "n/a", "assertion": "Playwright: contrast of .header-contact in both invert phases >= 4.5.", "runner": "DOM visual" }
+    },
+    {
+      "id": "FX-49",
+      "name": "page-footer-stacking",
+      "kind": "visual",
+      "invariant": ".page-footer stacks above event stills and the scrim while still being hidden or adjusted when an inline still is active.",
+      "broke_on": "The footer rendered under the active still (z-index) (0f2b8dc).",
+      "commits": ["0f2b8dc"],
+      "enforced_in": ["src/App.css (.page-footer, .events-page:has(.award.is-active) .page-footer)"],
+      "coverage": "none",
+      "tests": [],
+      "probe": null,
+      "property_testable": false,
+      "property": { "generator": "n/a", "assertion": "Playwright: elementFromPoint at footer links returns the link while a still is active.", "runner": "DOM visual" }
+    },
+    {
+      "id": "FX-50",
+      "name": "header-controls-aligned",
+      "kind": "visual",
+      "invariant": "Email/Book and Menu share a vertical center (rem-based tops, matching 44px boxes), and on small screens the menu links never collide with the booking block.",
+      "broke_on": "Misaligned Email/Menu on light pages (5b699d1, 7f9271c, 738a300); Email overlapped the italic links on mobile (1f53e41).",
+      "commits": ["5b699d1", "7f9271c", "738a300", "1f53e41"],
+      "enforced_in": ["src/App.css (.header-contact, .menu-toggle)"],
+      "coverage": "none",
+      "tests": [],
+      "probe": null,
+      "property_testable": false,
+      "property": { "generator": "n/a", "assertion": "Playwright across viewports 320..1440: bounding boxes share a center y within 1px; no overlap.", "runner": "DOM visual" }
+    },
+    {
+      "id": "FX-51",
+      "name": "tagline-no-midcity-wrap",
+      "kind": "visual",
+      "invariant": "The home tagline never wraps inside 'Los Angeles, California'; the credentials span is a no-wrap lock.",
+      "broke_on": "The tagline broke mid-city on narrow screens (4ff3f1e).",
+      "commits": ["4ff3f1e"],
+      "enforced_in": ["src/App.tsx (home-tagline__lock)", "src/App.css (.home-tagline__lock)"],
+      "coverage": "none",
+      "tests": [],
+      "probe": null,
+      "property_testable": false,
+      "property": { "generator": "n/a", "assertion": "Playwright across widths: the lock span's getClientRects().length === 1.", "runner": "DOM visual" }
+    }
+  ],
+  "excluded_commits": [
+    { "commits": ["32015cf", "977049a", "39006cf", "0a8cae4", "ac0e7f7", "6a4dac8", "63c6a2a", "10d90ad", "4079e1e", "c2f31bd", "d8ac378", "f9619ac", "ff84e4d"], "reason": "404 page layout and media iterations: design churn, no rule that a later change broke" },
+    { "commits": ["726c2f3", "e679f22"], "reason": "clips player enlarge and its revert: net zero" },
+    { "commits": ["9995b76", "29b6b84", "2cfcc37", "d0103e8"], "reason": "feature removals by choice (year jump nav, CV partner chips, extra tagline), not fixes" },
+    { "commits": ["5b699d1"], "reason": "year-nav width half is obsolete: the year nav was removed in 9995b76/29b6b84 (alignment half kept as FX-50)" },
+    { "commits": ["628ec8e"], "reason": "cosmetic text-align of the photosensitivity note" },
+    { "commits": ["d03bda7", "53f3111", "a787d87", "fd53df6", "9a37838", "d382f22"], "reason": "copy rewrites and tone; fd53df6/bef47be privacy accuracy folded into FX-30" },
+    { "commits": ["ca4c45b", "b9c4d98", "1f265b9", "3752c3e", "1eab981"], "reason": "docs only" },
+    { "commits": ["merge commits (27)"], "reason": "merge noise" }
+  ]
+}
