@@ -23,7 +23,7 @@ def local_name(url: str) -> str:
         return f"{m.group(1)}.jpg"
     last = url.rstrip("/").split("/")[-1]
     if not last.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
-        last = hashlib.sha1(url.encode()).hexdigest()[:16] + ".jpg"
+        last = hashlib.sha256(url.encode()).hexdigest()[:16] + ".jpg"
     name = re.sub(r"[^A-Za-z0-9._-]+", "-", last)
     if not name.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
         name += ".jpg"
@@ -37,6 +37,9 @@ def main() -> None:
     mapping: dict[str, str] = {}
     used: set[str] = set()
     ctx = ssl.create_default_context()
+    # TLS 1.3 only. Hybrid post-quantum key exchange (X25519MLKEM768) is offered
+    # by default when Python runs on OpenSSL 3.5 or newer.
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_3
 
     for url in urls:
         if url.startswith("event-photos/"):
@@ -45,7 +48,7 @@ def main() -> None:
         name = local_name(url)
         if name in used:
             stem, suf = Path(name).stem, Path(name).suffix
-            name = f"{stem}-{hashlib.sha1(url.encode()).hexdigest()[:8]}{suf}"
+            name = f"{stem}-{hashlib.sha256(url.encode()).hexdigest()[:8]}{suf}"
         used.add(name)
         mapping[url] = name
         dest = OUT / name
