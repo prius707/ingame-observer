@@ -863,27 +863,27 @@ body:not([data-view='home']) .site-header::before {
   color: var(--fg);
 }
 
-.preview-badge {
-  position: fixed;
-  left: max(12px, var(--safe-l));
-  bottom: max(12px, var(--safe-b));
-  z-index: 70;
-  padding: 7px 11px;
-  border: 1px solid var(--line-2);
+.brand:has(+ .preview-pill) {
+  margin-right: 0;
+}
+
+/* preview builds only: marks the redesign and links back to the live site */
+.preview-pill {
+  margin-right: auto;
+  padding: 5px 9px;
+  border: 1px solid rgb(232 195 106 / 0.5);
   border-radius: 999px;
-  background: rgb(10 10 11 / 0.82);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
   font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   text-decoration: none;
   color: var(--gold-ink);
 }
 
-.preview-badge span {
-  color: var(--fg-3);
+.preview-pill:hover {
+  border-color: var(--gold);
 }
 
 /* ---------- shared bits: tags, flags, badges, facts ---------- */
@@ -1482,7 +1482,7 @@ body:not([data-view='home']) .site-header::before {
   .drawer,
   .site-footer,
   .skip-link,
-  .preview-badge,
+  .preview-pill,
   .noprint {
     display: none !important;
   }

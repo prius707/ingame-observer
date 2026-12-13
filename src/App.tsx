@@ -44,9 +44,6 @@ const NotFoundPage = lazy(() =>
   import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
 )
 
-/** Set at build time for the redesign preview deploy (see docs/redesign-preview.md). */
-const PREVIEW_HOST = import.meta.env.VITE_PREVIEW_HOST as string | undefined
-
 function PageChunkFallback() {
   return (
     <div className="page-loading" aria-busy="true">
@@ -231,11 +228,6 @@ function App() {
           </ChunkErrorBoundary>
         </main>
         <SiteFooter view={view} />
-        {PREVIEW_HOST ? (
-          <a className="preview-badge" href="https://ingame.observer/">
-            Redesign preview <span>&middot; live site</span>
-          </a>
-        ) : null}
       </div>
     </NavContext.Provider>
   )

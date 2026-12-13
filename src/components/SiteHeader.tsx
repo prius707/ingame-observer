@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { PAGE_LINKS, SITE, SOCIAL } from '../data'
 import type { View } from '../paths'
 import type { PageView } from '../nav'
+import { PREVIEW_HOST } from '../env'
 import { RouteLink } from './RouteLink'
 import { SocialLinks } from './SocialLinks'
 
@@ -93,6 +94,15 @@ export function SiteHeader({ view }: { view: View }) {
           <span className="brand__word">prius</span>
           <span className="sr-only"> — home</span>
         </RouteLink>
+        {PREVIEW_HOST ? (
+          <a
+            className="preview-pill"
+            href="https://ingame.observer/"
+            title="Redesign preview — open the live site"
+          >
+            Preview<span className="sr-only">: open the live site</span>
+          </a>
+        ) : null}
 
         <nav className="site-nav" aria-label="Site">
           {PAGE_LINKS.map((link) => {
