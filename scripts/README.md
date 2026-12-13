@@ -20,7 +20,7 @@ Writes 720px WebP grid thumbnails for every still to `public/event-thumbs/` (nee
 bash scripts/deploy-preview.sh
 ```
 
-Builds with `VITE_PREVIEW_HOST=redesign.ingame.observer` (noindex everywhere, preview CNAME, no sitemap) and pushes `dist/` to `prius707/ingame-observer-redesign`. See `docs/redesign-preview.md`.
+Builds with `VITE_PREVIEW=1 VITE_BASE=/redesign/` (noindex everywhere, no CNAME, no sitemap) and pushes `dist/` to `prius707/redesign`, served at https://prius707.github.io/redesign/. Pass a hostname as the second argument to use a custom preview domain instead. See `docs/redesign-preview.md`.
 
 # payload baseline
 

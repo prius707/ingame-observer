@@ -2,7 +2,7 @@
 
 This repository deploys continuously to GitHub Pages from `main` (`.github/workflows/deploy-pages.yml`) and does not currently publish git tags or versioned releases (`package.json` version is `1.0.0`). Notable changes below are summarized from git history on `main`.
 
-## Unreleased — redesign (`redesign` branch, preview at https://redesign.ingame.observer/)
+## Unreleased — redesign (`redesign` branch, preview at https://prius707.github.io/redesign/)
 
 A ground-up redesign for people hiring an observer. The hard-sell slider and everything built around it are gone.
 
@@ -30,6 +30,7 @@ A ground-up redesign for people hiring an observer. The hard-sell slider and eve
   - The getcoleman.com credit line, along with the slider it credited.
 - **Data helpers** in `src/eventInsights.ts`: `vctSeasons`, `vctInternationals`, `vctInternationalParts`, `csMajors`, `CS_STAGES`, `placedWithPhotos`, `isHighlightEvent`. Hero stills are pinned in `src/heroScenes.ts`.
 - **New share card** (`public/og-image.jpg?v=4`) from `scripts/og-card.html`, matching the hero.
+- **Preview hosting.** Previews can run under a sub-path (`VITE_PREVIEW=1 VITE_BASE=/redesign/`), so the preview lives at https://prius707.github.io/redesign/ without a custom domain. Routing strips the base and canonicals keep naming the live site.
 - **Tests.** `tests/redesign.test.ts` pins 18 internationals (2021–2026, two stops and a Champions each), the four Majors, the hero stills against the event data, Emmy counts, thumbnails, quote-to-clip links and the booking mailto.
 
 ## 2026-11-26
