@@ -37,6 +37,7 @@ export function ObserverHero({ reduceMotion }: { reduceMotion: boolean }) {
   const frameRef = useRef<HTMLDivElement>(null)
   const lensRef = useRef<HTMLDivElement>(null)
   const tcRef = useRef<HTMLSpanElement>(null)
+  const copyRef = useRef<HTMLDivElement>(null)
   const camRef = useRef(cam)
   const driftRef = useRef(true)
   const visibleRef = useRef(true)
@@ -103,13 +104,16 @@ export function ObserverHero({ reduceMotion }: { reduceMotion: boolean }) {
     let raf = 0
     let prev = 0
 
+    // Aim inside the band the frame may use, so drifting never pins it to an edge.
     const target = (now: number): [number, number] => {
       const [fx, fy] = HERO_SCENES[camRef.current].focus
-      if (!driftRef.current || reduceMotion) return [fx * w, fy * h]
+      const drift = driftRef.current && !reduceMotion
       const t = (now - start) / 1000
+      const ax = drift ? fx + Math.sin(t * 0.23) * 0.22 : fx
+      const ay = drift ? fy + Math.sin(t * 0.31 + 1.2) * 0.3 : fy
       return [
-        (fx + Math.sin(t * 0.23) * 0.17) * w,
-        (fy + Math.sin(t * 0.31 + 1.2) * 0.1) * h,
+        fw / 2 + Math.max(0, w - fw) * clamp(ax, 0.04, 0.96),
+        fh / 2 + Math.max(0, maxY - fh) * clamp(ay, 0.05, 0.95),
       ]
     }
 
@@ -119,7 +123,11 @@ export function ObserverHero({ reduceMotion }: { reduceMotion: boolean }) {
       fw = frame.offsetWidth
       fh = frame.offsetHeight
       // Desktop: keep the frame above the headline. Phones: the stage is its own band.
-      maxY = narrow.matches ? h : h * 0.74
+      const copy = copyRef.current
+      const copyTop = copy
+        ? copy.getBoundingClientRect().top - stage.getBoundingClientRect().top
+        : h
+      maxY = narrow.matches ? h : Math.min(h, Math.max(copyTop - 24, h * 0.5))
       lens.style.width = `${w}px`
       lens.style.height = `${h}px`
     }
@@ -269,7 +277,7 @@ export function ObserverHero({ reduceMotion }: { reduceMotion: boolean }) {
           </span>
         </p>
 
-        <div className="hero__copy">
+        <div className="hero__copy" ref={copyRef}>
           <p className="k hero__k">
             <span className="tally tally--pulse" aria-hidden="true" />
             <span className="k__seg">prius</span>

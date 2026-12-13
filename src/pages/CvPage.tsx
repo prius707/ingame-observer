@@ -186,31 +186,33 @@ export function CvPage() {
             <h2 id="cv-highlights" className="sheet__h">
               Internationals &amp; Majors
             </h2>
-            <ol className="sheet__years">
-              {highlights.map((group) => (
-                <li key={group.year}>
-                  <span className="sheet__y">{group.year}</span>
-                  <span className="sheet__evs">
-                    {group.events.map((e, i) => (
-                      <span key={e.name}>
-                        {e.name}
-                        {e.emmy ? (
-                          <StarIcon
-                            size={11}
-                            className={`sheet__star sheet__star--${e.emmy}`}
-                          />
-                        ) : null}
-                        {i < group.events.length - 1 ? ' · ' : ''}
-                      </span>
-                    ))}
-                  </span>
-                </li>
-              ))}
-            </ol>
-            <p className="sheet__more">
-              Full list of {stats.total} events:{' '}
-              <RouteLink to="events">ingame.observer/events</RouteLink>
-            </p>
+            <div>
+              <ol className="sheet__years">
+                {highlights.map((group) => (
+                  <li key={group.year}>
+                    <span className="sheet__y">{group.year}</span>
+                    <span className="sheet__evs">
+                      {group.events.map((e, i) => (
+                        <span key={e.name}>
+                          {e.name}
+                          {e.emmy ? (
+                            <StarIcon
+                              size={11}
+                              className={`sheet__star sheet__star--${e.emmy}`}
+                            />
+                          ) : null}
+                          {i < group.events.length - 1 ? ' · ' : ''}
+                        </span>
+                      ))}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <p className="sheet__more">
+                Full list of {stats.total} events:{' '}
+                <RouteLink to="events">ingame.observer/events</RouteLink>
+              </p>
+            </div>
           </section>
 
           <section className="sheet__sec sheet__reviews" aria-labelledby="cv-reviews">
