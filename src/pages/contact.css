@@ -1,0 +1,152 @@
+/* ==========================================================================
+   Book — direct email + a mailto composer (nothing is sent from the page)
+   ========================================================================== */
+
+.book__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 96px);
+  padding-top: clamp(16px, 2vw, 28px);
+  border-top: 1px solid var(--line-2);
+}
+
+.book__direct,
+.book__form {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  padding-top: 26px;
+}
+
+.book__email {
+  font-size: clamp(30px, 4.6vw, 64px);
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.book__email a {
+  text-decoration: none;
+  background: linear-gradient(var(--tally) 0 0) left bottom / 100% 3px no-repeat;
+  padding-bottom: 4px;
+  transition: color 0.2s;
+}
+
+.book__email a:hover {
+  color: var(--tally-ink);
+}
+
+.book__copy {
+  display: flex;
+}
+
+.book__direct .facts {
+  margin-top: 8px;
+}
+
+.book__social {
+  margin-top: 6px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.field label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: var(--bg-1);
+  color: var(--fg);
+  font-size: 16px;
+  line-height: 1.4;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.field select {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--fg-2) 50%),
+    linear-gradient(135deg, var(--fg-2) 50%, transparent 50%);
+  background-position:
+    calc(100% - 20px) 50%,
+    calc(100% - 15px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 40px;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.field ::placeholder {
+  color: var(--fg-3);
+  opacity: 0.8;
+}
+
+.field input:hover,
+.field select:hover,
+.field textarea:hover {
+  border-color: var(--line-3);
+}
+
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible {
+  outline: none;
+  border-color: var(--fg);
+  box-shadow: 0 0 0 3px rgb(255 59 48 / 0.35);
+}
+
+.book__form .btn--lg {
+  justify-self: start;
+  margin-top: 6px;
+}
+
+.book__hint {
+  max-width: 48ch;
+  font-size: 13.5px;
+  color: var(--fg-3);
+}
+
+@media (max-width: 900px) {
+  .book__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+
+  .book__form .btn--lg {
+    justify-self: stretch;
+  }
+}

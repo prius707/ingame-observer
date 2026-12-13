@@ -1,0 +1,169 @@
+/* ==========================================================================
+   404 — "No signal": SMPTE bars slate + the replay that got missed
+   ========================================================================== */
+
+.nf__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+  padding-block: clamp(40px, 7vw, 100px) 0;
+}
+
+.nf__intro {
+  display: grid;
+  gap: 20px;
+}
+
+.nf__title {
+  font-size: clamp(56px, 8.5vw, 132px);
+}
+
+.nf__recover {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.nf__monitor {
+  display: grid;
+  gap: 14px;
+}
+
+.nf__bars {
+  position: relative;
+  display: grid;
+  grid-template-rows: 67% 8% 25%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+}
+
+/* 75% SMPTE colour bars */
+.nf__bars-top {
+  background: linear-gradient(
+    to right,
+    #bfbfbf 0 14.28%,
+    #bfbf00 0 28.57%,
+    #00bfbf 0 42.85%,
+    #00bf00 0 57.14%,
+    #bf00bf 0 71.42%,
+    #bf0000 0 85.71%,
+    #0000bf 0
+  );
+}
+
+.nf__bars-mid {
+  background: linear-gradient(
+    to right,
+    #0000bf 0 14.28%,
+    #131313 0 28.57%,
+    #bf00bf 0 42.85%,
+    #131313 0 57.14%,
+    #00bfbf 0 71.42%,
+    #131313 0 85.71%,
+    #bfbfbf 0
+  );
+}
+
+.nf__bars-low {
+  background: linear-gradient(
+    to right,
+    #00214c 0 17.85%,
+    #fff 0 35.7%,
+    #32006a 0 53.55%,
+    #131313 0 71.4%,
+    #090909 0 76.17%,
+    #131313 0 80.94%,
+    #1d1d1d 0 85.71%,
+    #131313 0
+  );
+}
+
+.nf__slate {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 14px 26px 12px;
+  background: #0a0a0b;
+  border: 2px solid #fff;
+  transform: translate(-50%, -50%);
+  font-family: var(--mono);
+  text-transform: uppercase;
+}
+
+.nf__slate span {
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  color: var(--fg-2);
+}
+
+.nf__slate b {
+  font-family: var(--sans);
+  font-size: clamp(38px, 5vw, 64px);
+  font-weight: 800;
+  font-stretch: 70%;
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+}
+
+.nf__replay {
+  display: none;
+}
+
+.nf__monitor figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(20px, 1.8vw, 26px);
+}
+
+.nf__monitor figcaption .more-link {
+  font-family: var(--sans);
+  font-style: normal;
+}
+
+@media (hover: hover) and (min-width: 861px) {
+  /* hovering the monitor "finds the signal": the missed replay shows through */
+  .nf__replay {
+    position: absolute;
+    display: block;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .nf__monitor {
+    position: relative;
+  }
+
+  .nf__monitor:hover .nf__replay {
+    opacity: 1;
+  }
+
+  .nf__replay img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+}
+
+@media (max-width: 860px) {
+  .nf__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .nf__monitor {
+    order: -1;
+  }
+}

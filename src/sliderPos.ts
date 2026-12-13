@@ -56,3 +56,23 @@ export function initialPitchPos(
   }
   return parsed
 }
+
+/** sessionStorage key for the home slider (named on /privacy — keep in sync). */
+export const SLIDER_STORAGE_KEY = 'priusSliderPos'
+
+/** Screen-reader / readout label for a slider position. */
+export function pitchLabel(pos: number, max: number): string {
+  if (max > 0 && pos >= max) return 'Maximum hard sell'
+  if (pos < max * 0.33) return 'Soft sell'
+  if (pos < max * 0.66) return 'Balanced'
+  return 'Hard sell'
+}
+
+/**
+ * Type size multiplier for a pitch: short pitches render big, long ones small,
+ * so every step fills a similar block. `weight` is the rough length in PITCHES.
+ */
+export function pitchScale(weight: number): number {
+  if (!Number.isFinite(weight) || weight <= 0) return 1
+  return Math.min(1.7, Math.max(0.78, Math.sqrt(220 / weight)))
+}

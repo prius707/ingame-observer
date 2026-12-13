@@ -44,6 +44,8 @@ This repo is **public on purpose**: the account is on GitHub Free, where Pages o
 | `npm run preview` | preview `dist` |
 | `npm run lint` | oxlint |
 | `bash scripts/render-og-image.sh` | rebuild `public/og-image.jpg` from `scripts/og-card.html` |
+| `node scripts/make-event-thumbs.mjs` | rebuild `public/event-thumbs/*.webp` grid thumbnails |
+| `bash scripts/deploy-preview.sh` | push a noindex preview build to redesign.ingame.observer ([docs](docs/redesign-preview.md)) |
 
 ## Stack
 

@@ -14,6 +14,17 @@ import {
 
 const SITE = 'https://ingame.observer'
 
+/**
+ * Redesign preview builds (see docs/redesign-preview.md) set VITE_PREVIEW_HOST,
+ * e.g. redesign.ingame.observer: every page gets noindex, robots.txt disallows
+ * all, CNAME points at the preview host, and no sitemap ships. Canonicals keep
+ * pointing at the live site.
+ */
+const PREVIEW_HOST = (process.env.VITE_PREVIEW_HOST ?? '').trim()
+if (PREVIEW_HOST && !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(PREVIEW_HOST)) {
+  throw new Error(`VITE_PREVIEW_HOST is not a hostname: ${PREVIEW_HOST}`)
+}
+
 type RouteMeta = {
   title: string
   description: string
@@ -156,9 +167,16 @@ function spaStaticPages(): Plugin {
   return {
     name: 'spa-static-pages',
     transformIndexHtml(html) {
-      if (html.includes('application/ld+json')) return html
+      let out = html
+      if (PREVIEW_HOST && !/name="robots"/.test(out)) {
+        out = out.replace(
+          '</head>',
+          '    <meta name="robots" content="noindex, nofollow" />\n  </head>',
+        )
+      }
+      if (out.includes('application/ld+json')) return out
       const safeJson = PERSON_JSON_LD_TEXT.replace(/</g, '\\u003c')
-      return html.replace(
+      return out.replace(
         '</head>',
         `    <script type="application/ld+json">${safeJson}</script>\n  </head>`,
       )
@@ -211,6 +229,14 @@ function spaStaticPages(): Plugin {
         )
       }
 
+      if (PREVIEW_HOST) {
+        fs.writeFileSync(path.join(dist, 'CNAME'), `${PREVIEW_HOST}\n`)
+        fs.writeFileSync(path.join(dist, '.nojekyll'), '')
+        fs.writeFileSync(path.join(dist, 'robots.txt'), 'User-agent: *\nDisallow: /\n')
+        fs.rmSync(path.join(dist, 'sitemap.xml'), { force: true })
+        return
+      }
+
       writeSitemap(
         dist,
         CLIPS.map((c) => c.slug),
@@ -219,8 +245,32 @@ function spaStaticPages(): Plugin {
   }
 }
 
+/**
+ * Preload the latin Archivo file (used by every page's first paint) so text
+ * doesn't swap late. Runs before spaStaticPages copies index.html per route.
+ */
+function preloadPrimaryFont(): Plugin {
+  return {
+    name: 'preload-primary-font',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const font = Object.keys(ctx.bundle ?? {}).find((file) =>
+          /archivo-latin-wdth-normal-[\w-]+\.woff2$/.test(file),
+        )
+        if (!font || html.includes(font)) return html
+        return html.replace(
+          '</head>',
+          `    <link rel="preload" href="/${font}" as="font" type="font/woff2" crossorigin />\n  </head>`,
+        )
+      },
+    },
+  }
+}
+
 /** Custom domain: https://ingame.observer/ */
 export default defineConfig({
   base: '/',
-  plugins: [react(), spaStaticPages()],
+  plugins: [react(), spaStaticPages(), preloadPrimaryFont()],
 })

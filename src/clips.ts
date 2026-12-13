@@ -59,6 +59,11 @@ export function clipHash(slug: string) {
   return `#clips/${encodeURIComponent(slug)}`
 }
 
+/** The clip a CV quote comes from (exact quote match), if any. */
+export function clipForQuote(text: string): Clip | null {
+  return CLIPS.find((c) => c.quote === text) ?? null
+}
+
 /** True when the quote is the title again (punctuation / case ignored). */
 export function clipQuoteRepeatsTitle(clip: Clip) {
   const key = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')

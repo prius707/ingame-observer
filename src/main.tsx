@@ -1,12 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@fontsource/work-sans/latin-400.css'
-import '@fontsource/work-sans/latin-700.css'
-import '@fontsource/work-sans/latin-800.css'
-import '@fontsource/libre-caslon-text/latin-400.css'
-import '@fontsource/libre-caslon-text/latin-400-italic.css'
-import '@fontsource/libre-caslon-text/latin-700.css'
-import './index.css'
+// Self-hosted fonts (no third-party requests): Archivo variable (weight +
+// width axes) for everything, Instrument Serif italic for quotes, IBM Plex
+// Mono for broadcast-style labels.
+import '@fontsource-variable/archivo/wdth.css'
+import '@fontsource/instrument-serif/latin-400-italic.css'
+import '@fontsource/ibm-plex-mono/latin-500.css'
 import App from './App.tsx'
 import { DISCORD_INVITE } from './data'
 

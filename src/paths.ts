@@ -24,6 +24,18 @@ export function eventPhotoSrc(imageUrl: string): string | null {
   return assetPath(imageUrl)
 }
 
+/**
+ * Grid thumbnail for a still: event-photos/<name>.<ext> -> event-thumbs/<name>.webp
+ * (built by scripts/make-event-thumbs.mjs). Same-origin only, like eventPhotoSrc.
+ */
+export function eventThumbSrc(imageUrl: string): string | null {
+  if (!eventPhotoSrc(imageUrl)) return null
+  const name = imageUrl.slice('event-photos/'.length).replace(/\.[a-z0-9]+$/i, '')
+  const thumb = `event-thumbs/${name}.webp`
+  if (!isSafeRelativeAsset(thumb)) return null
+  return assetPath(thumb)
+}
+
 /** Same-origin flag-icons SVGs in public/flags/{cc}.svg */
 export function eventFlagSrc(code: string): string | null {
   if (!/^[a-z]{2}$/.test(code)) return null

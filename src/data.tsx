@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { CONTROLLER_EMAIL, MAILTO } from './contact.ts'
 
 export type Pitch = {
   content: ReactNode
@@ -6,10 +7,7 @@ export type Pitch = {
   weight: number
 }
 
-export const CONTROLLER_EMAIL = 'dj@ingame.observer'
-const MAIL_SUBJECT = 'Observer booking'
-const MAIL_BODY = 'Event:\nDates:\n'
-export const MAILTO = `mailto:${CONTROLLER_EMAIL}?subject=${encodeURIComponent(MAIL_SUBJECT)}&body=${encodeURIComponent(MAIL_BODY)}`
+export { CONTROLLER_EMAIL, MAILTO }
 const mail = MAILTO
 const x = 'https://x.com/priusOBS'
 const liquid = 'https://liquipedia.net/valorant/Prius'

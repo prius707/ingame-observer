@@ -3,19 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <title>og-image</title>
+    <!--
+      Source for public/og-image.jpg (1200×630). Serve the repo root over HTTP
+      and screenshot this page: bash scripts/render-og-image.sh
+    -->
     <style>
       @font-face {
-        font-family: 'Libre Caslon Text';
+        font-family: 'Archivo';
         font-style: normal;
-        font-weight: 700;
-        src: url('../node_modules/@fontsource/libre-caslon-text/files/libre-caslon-text-latin-700-normal.woff2')
-          format('woff2');
+        font-weight: 100 900;
+        font-stretch: 62% 125%;
+        src: url('../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2')
+          format('woff2-variations');
       }
       @font-face {
-        font-family: 'Work Sans';
+        font-family: 'IBM Plex Mono';
         font-style: normal;
         font-weight: 500;
-        src: url('../node_modules/@fontsource/work-sans/files/work-sans-latin-500-normal.woff2')
+        src: url('../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2')
           format('woff2');
       }
       * {
@@ -28,52 +33,160 @@
         width: 1200px;
         height: 630px;
         overflow: hidden;
-        background: #000;
-        color: #fff;
+        background: #0a0a0b;
+        color: #f3f1ec;
         -webkit-font-smoothing: antialiased;
       }
       .card {
+        position: relative;
         width: 1200px;
         height: 630px;
+        padding: 44px;
+        isolation: isolate;
+      }
+      .bg {
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 40%;
+        filter: grayscale(1) contrast(1.15) brightness(0.62);
+        opacity: 0.4;
+      }
+      .card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background:
+          radial-gradient(120% 100% at 25% 60%, rgb(10 10 11 / 0.1), rgb(10 10 11 / 0.85) 75%),
+          linear-gradient(to bottom, rgb(10 10 11 / 0.6), transparent 30%, transparent 55%, #0a0a0b);
+      }
+      .frame {
+        --c: rgb(255 255 255 / 0.7);
+        --l: 34px;
+        --w: 3px;
+        position: absolute;
+        inset: 28px;
+        background:
+          linear-gradient(var(--c) 0 0) top left / var(--l) var(--w),
+          linear-gradient(var(--c) 0 0) top left / var(--w) var(--l),
+          linear-gradient(var(--c) 0 0) top right / var(--l) var(--w),
+          linear-gradient(var(--c) 0 0) top right / var(--w) var(--l),
+          linear-gradient(var(--c) 0 0) bottom left / var(--l) var(--w),
+          linear-gradient(var(--c) 0 0) bottom left / var(--w) var(--l),
+          linear-gradient(var(--c) 0 0) bottom right / var(--l) var(--w),
+          linear-gradient(var(--c) 0 0) bottom right / var(--w) var(--l);
+        background-repeat: no-repeat;
+      }
+      .hud {
+        position: absolute;
+        left: 64px;
+        right: 64px;
         display: flex;
-        flex-direction: column;
+        justify-content: space-between;
         align-items: center;
-        justify-content: center;
-        text-align: center;
-        padding: 0 72px;
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 17px;
+        letter-spacing: 0.16em;
+        word-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #c3bfb6;
+      }
+      .hud--top {
+        top: 60px;
+      }
+      .hud--bottom {
+        bottom: 56px;
+        color: #8d8981;
+      }
+      .tally {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        color: #f3f1ec;
+      }
+      .tally i {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #ff3b30;
+        box-shadow:
+          0 0 0 4px rgb(255 59 48 / 0.2),
+          0 0 18px rgb(255 59 48 / 0.7);
+      }
+      .bug {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 14px;
+        border: 2px solid rgb(232 195 106 / 0.6);
+        color: #f1d590;
+        background: rgb(10 10 11 / 0.5);
+      }
+      .copy {
+        position: absolute;
+        left: 64px;
+        right: 64px;
+        top: 150px;
       }
       h1 {
-        font-family: 'Libre Caslon Text', 'Times New Roman', serif;
-        font-weight: 700;
-        font-size: 118px;
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        font-family: 'Archivo', sans-serif;
+        font-weight: 800;
+        font-stretch: 108%;
+        font-size: 168px;
+        line-height: 0.9;
+        letter-spacing: -0.04em;
+      }
+      h1 i {
+        width: 34px;
+        height: 34px;
+        margin-top: 18px;
+        border-radius: 50%;
+        background: #ff3b30;
+        box-shadow:
+          0 0 0 9px rgb(255 59 48 / 0.18),
+          0 0 40px rgb(255 59 48 / 0.65);
+      }
+      .role {
+        margin-top: 26px;
+        font-family: 'Archivo', sans-serif;
+        font-weight: 800;
+        font-stretch: 72%;
+        font-size: 62px;
         line-height: 0.95;
-        letter-spacing: -0.01em;
+        text-transform: uppercase;
       }
-      p.role {
-        margin-top: 22px;
-        font-family: 'Work Sans', 'Helvetica Neue', sans-serif;
-        font-weight: 500;
-        font-size: 32px;
-        letter-spacing: 0.01em;
-        line-height: 1.25;
-        white-space: nowrap;
-      }
-      p.stages {
-        margin-top: 28px;
-        font-family: 'Work Sans', 'Helvetica Neue', sans-serif;
-        font-weight: 500;
-        font-size: 22px;
-        letter-spacing: 0.12em;
-        text-transform: none;
-        color: #9a9a9a;
+      .role span {
+        color: #8d8981;
       }
     </style>
   </head>
   <body>
     <div class="card">
-      <h1>prius</h1>
-      <p class="role">Sports Emmy-winning VALORANT &amp; Counter-Strike observer</p>
-      <p class="stages">Majors · Masters · Champions</p>
+      <img
+        class="bg"
+        src="../public/event-photos/20180302_Helena-Kristiansson_IEM-Katowice_02842-XL.jpg"
+        alt=""
+      />
+      <div class="frame"></div>
+      <div class="hud hud--top">
+        <span class="tally"><i></i>On air</span>
+        <span class="bug"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.8 2.7 6 6.5.6-4.9 4.3 1.5 6.4L12 16.8l-5.8 3.3 1.5-6.4-4.9-4.3 6.5-.6z"/></svg>Sports Emmy winner</span>
+      </div>
+      <div class="copy">
+        <h1><i></i>prius</h1>
+        <p class="role">VALORANT &amp; Counter-Strike observer<br /><span>Majors · Masters · Champions</span></p>
+      </div>
+      <div class="hud hud--bottom">
+        <span>ingame.observer</span>
+        <span>Los Angeles · will travel</span>
+      </div>
     </div>
   </body>
 </html>

@@ -6,6 +6,22 @@ python3 scripts/mirror-event-photos.py
 
 Pulls remote stills into `public/event-photos/` and points `src/events.ts` at them. Re-run anytime; existing files are skipped.
 
+# event thumbnails
+
+```bash
+node scripts/make-event-thumbs.mjs
+```
+
+Writes 720px WebP grid thumbnails for every still to `public/event-thumbs/` (needs `sharp`). Re-run after adding or replacing a still; it skips up-to-date files and deletes thumbs whose source is gone. `tests/redesign.test.ts` fails if a thumb is missing or orphaned.
+
+# redesign preview
+
+```bash
+bash scripts/deploy-preview.sh
+```
+
+Builds with `VITE_PREVIEW_HOST=redesign.ingame.observer` (noindex everywhere, preview CNAME, no sitemap) and pushes `dist/` to `prius707/ingame-observer-redesign`. See `docs/redesign-preview.md`.
+
 # payload baseline
 
 ```bash

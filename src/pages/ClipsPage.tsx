@@ -9,27 +9,27 @@ import {
   clipSrc,
   parseClipSlugFromLocation,
 } from '../clips'
-import { clipPath, usesClipHash, type View } from '../paths'
-import { ChatTicker } from '../components/ChatTicker'
-import { PageFooter } from '../components/PageFooter'
+import { clipPath, usesClipHash } from '../paths'
+import { ChatPanel } from '../components/ChatPanel'
+import { QuoteText } from '../components/QuoteText'
+import { ArrowLeft, ArrowRight, ArrowUpRight, PlayIcon, ShuffleIcon } from '../components/Icons'
+import './clips.css'
 
 const CLIP_DEFAULT_VOLUME = 0.3
+const pad = (n: number) => String(n).padStart(2, '0')
 
 export function ClipsPage({
-  onBack,
-  onGo,
   onClipChange,
+  reduceMotion,
 }: {
-  onBack: () => void
-  onGo: (next: Exclude<View, 'notfound'>) => void
   onClipChange: (slug: string) => void
+  reduceMotion: boolean
 }) {
-  const initialSlug = parseClipSlugFromLocation()
-  const initialIndex = clipIndexFromSlug(initialSlug)
+  const initialIndex = clipIndexFromSlug(parseClipSlugFromLocation())
   const [index, setIndex] = useState(initialIndex >= 0 ? initialIndex : 0)
   const [shouldPlay, setShouldPlay] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
-  const stripRef = useRef<HTMLUListElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
   const volumePrefRef = useRef({ volume: CLIP_DEFAULT_VOLUME, muted: false })
   const clip = CLIPS[index]
   const twitchUrl = clipPageUrl(clip.slug)
@@ -71,6 +71,15 @@ export function ClipsPage({
     select(next)
   }
 
+  /** Playlist picks below the fold: bring the player back into view. */
+  const selectFromPlaylist = (i: number) => {
+    select(i)
+    const stage = stageRef.current
+    if (stage && stage.getBoundingClientRect().top < 0) {
+      stage.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+    }
+  }
+
   useEffect(() => {
     const known = parseClipSlugFromLocation()
     const slug = known ?? CLIPS[0].slug
@@ -95,8 +104,7 @@ export function ClipsPage({
 
   useEffect(() => {
     const onHash = () => {
-      const slug = parseClipSlugFromLocation()
-      const i = clipIndexFromSlug(slug)
+      const i = clipIndexFromSlug(parseClipSlugFromLocation())
       if (i >= 0) {
         setIndex(i)
         setShouldPlay(false)
@@ -132,26 +140,13 @@ export function ClipsPage({
   }, [index, shouldPlay, applyVolumePref])
 
   useEffect(() => {
-    const activeBtn = stripRef.current?.querySelector<HTMLElement>(
-      '[aria-current="true"]',
-    )
-    activeBtn?.scrollIntoView({
-      behavior: 'smooth',
-      inline: 'nearest',
-      block: 'nearest',
-    })
-  }, [index])
-
-  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (document.body.classList.contains('menu-open')) return
       if (e.metaKey || e.ctrlKey || e.altKey) return
       const target = e.target
       if (
         target instanceof HTMLElement &&
-        (target.closest(
-          'input, textarea, select, video, [contenteditable="true"]',
-        ) ||
+        (target.closest('input, textarea, select, video, [contenteditable="true"]') ||
           target.isContentEditable)
       ) {
         return
@@ -169,136 +164,159 @@ export function ClipsPage({
   }, [index, select])
 
   return (
-    <article className="clips-page">
-      <header className="clips-header">
-        <h2>Clips</h2>
-        <p className="clips-lead">
-          Casters and co-streams roasting the camera work. Comes with the chair.
+    <article className="clips wrap">
+      <header className="page-head">
+        <p className="kicker">
+          Replays &middot; {total} clips
         </p>
-        <p className="clips-keys">
-          <span className="clips-keys__hint">← → to change clip</span>
-          <button
-            type="button"
-            className="text-btn clips-keys__random"
-            onClick={pickRandom}
-          >
-            Random clip
-          </button>
+        <h1 className="page-title">Clips</h1>
+        <p className="page-lead">
+          Casters and co-streams roasting the camera work. Comes with the chair.
         </p>
       </header>
 
-      <div className="clips-viewer">
-        <div className="clip-stage">
-          <video
-            ref={videoRef}
-            key={clip.file}
-            controls
-            controlsList="nodownload noremoteplayback"
-            disablePictureInPicture
-            disableRemotePlayback
-            playsInline
-            preload="metadata"
-            poster={clipPoster(clip.file)}
-            src={clipSrc(clip.file)}
-            aria-label={clip.title}
-            draggable={false}
-            onContextMenu={(e) => e.preventDefault()}
-            onDragStart={(e) => e.preventDefault()}
-            onLoadedMetadata={(e) => applyVolumePref(e.currentTarget)}
-            onVolumeChange={(e) => {
-              volumePrefRef.current = {
-                volume: e.currentTarget.volume,
-                muted: e.currentTarget.muted,
-              }
-            }}
-            onEnded={() => select(index + 1)}
-          />
-        </div>
-
-        <div className="clip-now">
-          <div className="clip-now__top">
-            <p className="clip-now__count">
-              {index + 1} / {total}
-            </p>
-            <div className="clip-now__nav">
-              <button
-                type="button"
-                className="clip-nav-btn"
-                onClick={() => select(index - 1)}
-                aria-label="Previous clip"
-              >
-                ←
-              </button>
-              <button
-                type="button"
-                className="clip-nav-btn"
-                onClick={() => select(index + 1)}
-                aria-label="Next clip"
-              >
-                →
-              </button>
-            </div>
+      <div className="clips__stage" ref={stageRef}>
+        <div className="player">
+          <div className="player__hud" aria-hidden="true">
+            <span>
+              <i className="tally-dot" /> Replay
+            </span>
+            <span>
+              {pad(index + 1)} / {pad(total)}
+            </span>
           </div>
-          <h3 className="clip-now__title">{clip.title}</h3>
-          <p className="clip-note">{clip.note}</p>
-          {clipQuoteRepeatsTitle(clip) ? null : (
-            <blockquote className="clip-quote">
-              <p>&ldquo;{clip.quote}&rdquo;</p>
-            </blockquote>
-          )}
-          {twitchUrl ? (
-            <p className="clip-original">
-              <a
-                href={twitchUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Open original on Twitch
-              </a>
-            </p>
-          ) : null}
+          <div className="player__frame">
+            <video
+              ref={videoRef}
+              key={clip.file}
+              controls
+              controlsList="nodownload noremoteplayback"
+              disablePictureInPicture
+              disableRemotePlayback
+              playsInline
+              preload="metadata"
+              poster={clipPoster(clip.file)}
+              src={clipSrc(clip.file)}
+              aria-label={clip.title}
+              draggable={false}
+              onContextMenu={(e) => e.preventDefault()}
+              onDragStart={(e) => e.preventDefault()}
+              onLoadedMetadata={(e) => applyVolumePref(e.currentTarget)}
+              onVolumeChange={(e) => {
+                volumePrefRef.current = {
+                  volume: e.currentTarget.volume,
+                  muted: e.currentTarget.muted,
+                }
+              }}
+              onEnded={() => select(index + 1)}
+            />
+          </div>
         </div>
+        <ChatPanel reduceMotion={reduceMotion} />
       </div>
 
-      <ChatTicker />
+      <section className="now" aria-labelledby="now-title">
+        <div className="now__text">
+          <p className="kicker">Now playing</p>
+          <h2 id="now-title" className="now__title">
+            {clip.title}
+          </h2>
+          <p className="now__note">{clip.note}</p>
+          {clipQuoteRepeatsTitle(clip) ? null : (
+            <blockquote className="now__quote">
+              <p>
+                &ldquo;
+                <QuoteText text={clip.quote} />
+                &rdquo;
+              </p>
+            </blockquote>
+          )}
+        </div>
+        <div className="now__controls">
+          <div className="now__nav">
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => select(index - 1)}
+              aria-label="Previous clip"
+            >
+              <ArrowLeft />
+            </button>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => select(index + 1)}
+              aria-label="Next clip"
+            >
+              <ArrowRight />
+            </button>
+            <button type="button" className="btn btn--sm" onClick={pickRandom}>
+              <ShuffleIcon size={15} />
+              Random clip
+            </button>
+          </div>
+          {twitchUrl ? (
+            <a
+              className="now__original"
+              href={twitchUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open original on Twitch
+              <ArrowUpRight size={14} />
+            </a>
+          ) : null}
+          <p className="now__keys" aria-hidden="true">
+            <kbd>&larr;</kbd> <kbd>&rarr;</kbd> to change clip
+          </p>
+        </div>
+      </section>
 
-      <ul
-        ref={stripRef}
-        className="clips-strip"
-        aria-label="Clip playlist"
-      >
-        {CLIPS.map((item, i) => {
-          const active = i === index
-          return (
-            <li key={item.slug}>
-              <button
-                type="button"
-                className={`clips-strip__item${active ? ' is-active' : ''}`}
-                onClick={() => select(i)}
-                aria-current={active ? 'true' : undefined}
-              >
-                <img
-                  src={clipPoster(item.file)}
-                  alt=""
-                  width={160}
-                  height={90}
-                  loading={i === 0 ? 'eager' : 'lazy'}
-                  decoding="async"
-                />
-                <span className="clips-strip__title">{item.title}</span>
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-
-      <PageFooter onGo={onGo} />
-
-      <p className="page-back">
-        <button type="button" className="text-btn" onClick={onBack}>
-          ← Back to the pitch
-        </button>
-      </p>
+      <section className="playlist" aria-labelledby="playlist-title">
+        <h2 id="playlist-title" className="kicker">
+          All clips
+        </h2>
+        <ul className="playlist__grid" aria-label="Clip playlist">
+          {CLIPS.map((item, i) => {
+            const active = i === index
+            return (
+              <li key={item.slug}>
+                <button
+                  type="button"
+                  className={`pcard${active ? ' is-active' : ''}`}
+                  onClick={() => selectFromPlaylist(i)}
+                  aria-current={active ? 'true' : undefined}
+                >
+                  <span className="pcard__media">
+                    <img
+                      src={clipPoster(item.file)}
+                      alt=""
+                      width={320}
+                      height={180}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span className="pcard__state" aria-hidden="true">
+                      {active ? (
+                        <>
+                          <i className="tally-dot" /> Now playing
+                        </>
+                      ) : (
+                        <PlayIcon size={14} />
+                      )}
+                    </span>
+                  </span>
+                  <span className="pcard__num" aria-hidden="true">
+                    {pad(i + 1)}
+                  </span>
+                  <span className="pcard__title">{item.title}</span>
+                  <span className="pcard__note">{item.note}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
     </article>
   )
 }

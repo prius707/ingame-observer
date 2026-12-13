@@ -2,6 +2,22 @@
 
 This repository deploys continuously to GitHub Pages from `main` (`.github/workflows/deploy-pages.yml`) and does not currently publish git tags or versioned releases (`package.json` version is `1.0.0`). Notable changes below are summarized from git history on `main`.
 
+## Unreleased — redesign (`redesign` branch, preview at https://redesign.ingame.observer/)
+
+- New visual system: near-black broadcast look with a camera-viewfinder frame, tally-light red for live/booking and Emmy gold for awards. Fonts are still self-hosted: Archivo (variable width) for display and text, Instrument Serif italic for quotes, IBM Plex Mono for HUD labels. Work Sans and Libre Caslon Text were removed.
+- Home keeps the getcoleman.com-style pitch, now inside a viewfinder with a HUD (tally state, Cam 1, Sports Emmy bug, LA clock) and a console-fader slider with a lit tick meter. Below the hero: credentials (Emmy win, four nominations, 15+ years, event count from the data), a Stages grid of featured stills, the caster roasts linked to their clips, and partners.
+- Max hard sell no longer strobes black/white. The top of the range goes "on air" instead: red frame and tint, stamps, a breaking-news crawl, and the mascot, with no flashing, so the photosensitivity warning step is gone. `nextPitchPos` / `initialPitchPos` in `src/sliderPos.ts` are kept, and still tested, in case the strobe comes back.
+- Events: stat row, sticky filters with a live count, per-year photo cards with broadcast lower-thirds plus a compact list for events without stills, and a keyboard-friendly `<dialog>` lightbox that shows each photo's credit and license.
+- Clips: Twitch-style layout with a rolling curated chat column (static with reduced motion), a now-playing panel, and a playlist grid.
+- CV: résumé layout with a facts sidebar, an Internationals & Majors list derived from the event data, and a light print stylesheet for Print / save as PDF.
+- Book (`/contact`): large email address with a copy button and an optional form that only composes a `mailto:` (nothing is sent from the page).
+- Privacy text unchanged, restyled with a table of contents. 404 is now a "No signal" colour-bars slate.
+- Header Book button goes to `/contact`. Internal links are real `<a href>`s, so cmd/ctrl-click opens a new tab. Home ← / → still move the slider, and ↑ / ↓ scroll the page again.
+- Performance: `public/event-thumbs/*.webp` (720px, about half the bytes of the stills) for the grids, the Archivo latin file is preloaded, and the home sections below the hero are lazy-loaded so the event list isn't in the first-load bundle.
+- New share card (`public/og-image.jpg?v=3`) rendered from the new `scripts/og-card.html`.
+- Preview tooling: `VITE_PREVIEW_HOST` build mode, `scripts/deploy-preview.sh`, and `docs/redesign-preview.md`.
+- Tests: `tests/redesign.test.ts` covers featured events, stats vs. the Emmy copy, CV highlights, photo credits, thumbnails (missing or orphaned), quote-to-clip links, the booking mailto, and pitch sizing.
+
 ## 2026-11-26
 
 - Fixed site bugs, accessibility/SEO issues, and split `src/App.tsx` into per-page modules (`src/pages/`, `src/components/`, `src/clipsData.ts`) (#42):
