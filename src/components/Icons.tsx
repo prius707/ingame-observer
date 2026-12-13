@@ -61,6 +61,36 @@ export function PlayIcon(p: IconProps) {
   )
 }
 
+export function PauseIcon(p: IconProps) {
+  return (
+    <Svg {...p} fill="currentColor">
+      <path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" />
+    </Svg>
+  )
+}
+
+/** Brand mark: viewfinder corners around a tally dot. */
+export function ObsMark({ className, size = 26 }: IconProps) {
+  return (
+    <svg
+      className={className}
+      width={size}
+      height={size}
+      viewBox="0 0 26 26"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        d="M1.5 8V1.5H8M18 1.5h6.5V8M24.5 18v6.5H18M8 24.5H1.5V18"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+      />
+      <circle className="mark-dot" cx="13" cy="13" r="4.2" fill="var(--live)" />
+    </svg>
+  )
+}
+
 export function CloseIcon(p: IconProps) {
   return (
     <Svg {...p}>

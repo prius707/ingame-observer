@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { CHAT_EMOTES, CHAT_LINES, parseChatText } from '../src/chatLines.ts'
 import { CLIPS } from '../src/clipsData.ts'
 import { EVENT_YEARS, filterEventYears } from '../src/events.ts'
 import {
@@ -136,26 +135,6 @@ test('property: event photos are self-hosted, present, and unique', () => {
   for (const file of onDisk) {
     assert.ok(referenced.has(file), `orphan event photo ${file}`)
   }
-})
-
-/** FX-23: CHAT_EMOTES, used tokens, and public/emotes files are the same set. */
-test('property: chat emotes match files on disk with no orphans', () => {
-  const used = new Set(
-    CHAT_LINES.flatMap((line) =>
-      parseChatText(line.text)
-        .filter((p) => p.type === 'emote')
-        .map((p) => p.name),
-    ),
-  )
-  const configured = new Set<string>(CHAT_EMOTES)
-  const onDisk = new Set(
-    fs
-      .readdirSync(path.join(root, 'public/emotes'))
-      .filter((f) => f.endsWith('.webp'))
-      .map((f) => f.replace(/\.webp$/, '')),
-  )
-  assert.deepEqual([...configured].sort(), [...used].sort())
-  assert.deepEqual([...configured].sort(), [...onDisk].sort())
 })
 
 /** Every shipped flag SVG is a valid two-letter code eventFlagSrc accepts. */

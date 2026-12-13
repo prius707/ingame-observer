@@ -10,12 +10,12 @@ export const PAGE_TITLES = {
 } as const
 
 export const PAGE_DESCRIPTIONS = {
-  home: 'prius — freelance VALORANT & Counter-Strike observer. Sports Emmy winner (Champions coverage; four nominations, one win). Book at dj@ingame.observer.',
+  home: 'prius — freelance VALORANT & Counter-Strike observer. Sports Emmy winner, four CS Majors, every VCT international since 2021. Book at dj@ingame.observer.',
   cv: 'CV for David Kuntz (prius). VALORANT and Counter-Strike observer. Sports Emmy winner. Los Angeles.',
-  clips: 'Watch-party clips of prius on cam — casters roasting the observing. VALORANT and Counter-Strike.',
-  events: 'Stages prius has sat: VALORANT and Counter-Strike LANs, including Sports Emmy-winning Champions coverage.',
+  clips: 'Casters and co-streamers on the camera work, live. Watch-party clips of prius, VALORANT and Counter-Strike.',
+  events: 'Every event prius has observed: VALORANT and Counter-Strike LANs, leagues and online cups, including every VCT international since 2021 and Emmy-winning Champions coverage.',
   privacy:
-    'Privacy notice for ingame.observer — David Kuntz, Cloudflare + GitHub Pages, no analytics cookies, mailto booking.',
+    'Privacy notice for ingame.observer — David Kuntz, Cloudflare + GitHub Pages, no analytics, no cookies, mailto booking.',
   notfound: 'That URL is not on the broadcast. Book prius at dj@ingame.observer.',
   contact:
     'Book prius for VALORANT and Counter-Strike observing. dj@ingame.observer — LANs and league stages.',
@@ -40,7 +40,7 @@ export const PERSON_JSON_LD = {
     'Sports Emmy winner. VALORANT and Counter-Strike observer for Majors, Masters, and Champions.',
   url: 'https://ingame.observer/',
   email: 'mailto:dj@ingame.observer',
-  image: 'https://ingame.observer/og-image.jpg?v=3',
+  image: 'https://ingame.observer/og-image.jpg?v=4',
   sameAs: [
     'https://x.com/priusOBS',
     'https://www.linkedin.com/in/david-kuntz-3521847a',

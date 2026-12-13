@@ -10,7 +10,6 @@ import {
   parseClipSlugFromLocation,
 } from '../clips'
 import { clipPath, usesClipHash } from '../paths'
-import { ChatPanel } from '../components/ChatPanel'
 import { QuoteText } from '../components/QuoteText'
 import { ArrowLeft, ArrowRight, ArrowUpRight, PlayIcon, ShuffleIcon } from '../components/Icons'
 import './clips.css'
@@ -164,28 +163,26 @@ export function ClipsPage({
   }, [index, select])
 
   return (
-    <article className="clips wrap">
-      <header className="page-head">
-        <p className="kicker">
-          Replays &middot; {total} clips
+    <article className="clips">
+      <header className="wrap page-head clips__head">
+        <p className="k">
+          <span className="tally" aria-hidden="true" />
+          <span className="k__seg">Clips</span>
+          <span className="k__rule" aria-hidden="true" />
+          {total} from the co-stream
         </p>
-        <h1 className="page-title">Clips</h1>
-        <p className="page-lead">
-          Casters and co-streams roasting the camera work. Comes with the chair.
+        <h1 className="page-title display">
+          The co-stream <span className="serif">has notes.</span>
+        </h1>
+        <p className="lead">
+          Casters and co-streamers, live, on the camera work. Roasts, a few compliments, one
+          s1mple clutch I&rsquo;ll never hear the end of. It comes with the chair.
         </p>
       </header>
 
-      <div className="clips__stage" ref={stageRef}>
+      <div className="wrap clips__stage" ref={stageRef}>
         <div className="player">
-          <div className="player__hud" aria-hidden="true">
-            <span>
-              <i className="tally-dot" /> Replay
-            </span>
-            <span>
-              {pad(index + 1)} / {pad(total)}
-            </span>
-          </div>
-          <div className="player__frame">
+          <div className="player__frame vf">
             <video
               ref={videoRef}
               key={clip.file}
@@ -211,19 +208,28 @@ export function ClipsPage({
               onEnded={() => select(index + 1)}
             />
           </div>
+          <div className="player__hud" aria-hidden="true">
+            <span>
+              <i className="tally" /> Replay
+            </span>
+            <span>{clip.note}</span>
+            <span>
+              {pad(index + 1)} / {pad(total)}
+            </span>
+          </div>
         </div>
-        <ChatPanel reduceMotion={reduceMotion} />
-      </div>
 
-      <section className="now" aria-labelledby="now-title">
-        <div className="now__text">
-          <p className="kicker">Now playing</p>
-          <h2 id="now-title" className="now__title">
+        <section className="now" aria-labelledby="now-title">
+          <p className="k">
+            <span className="k__seg">Now playing</span>
+            <span className="k__rule" aria-hidden="true" />
+            {pad(index + 1)} / {pad(total)}
+          </p>
+          <h2 id="now-title" className="now__title display">
             {clip.title}
           </h2>
-          <p className="now__note">{clip.note}</p>
           {clipQuoteRepeatsTitle(clip) ? null : (
-            <blockquote className="now__quote">
+            <blockquote className="now__quote serif">
               <p>
                 &ldquo;
                 <QuoteText text={clip.quote} />
@@ -231,8 +237,7 @@ export function ClipsPage({
               </p>
             </blockquote>
           )}
-        </div>
-        <div className="now__controls">
+          <p className="now__note">{clip.note}</p>
           <div className="now__nav">
             <button
               type="button"
@@ -252,29 +257,26 @@ export function ClipsPage({
             </button>
             <button type="button" className="btn btn--sm" onClick={pickRandom}>
               <ShuffleIcon size={15} />
-              Random clip
+              Random
             </button>
           </div>
           {twitchUrl ? (
-            <a
-              className="now__original"
-              href={twitchUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Open original on Twitch
+            <a className="more now__original" href={twitchUrl} target="_blank" rel="noopener noreferrer">
+              Original on Twitch
               <ArrowUpRight size={14} />
             </a>
           ) : null}
           <p className="now__keys" aria-hidden="true">
-            <kbd>&larr;</kbd> <kbd>&rarr;</kbd> to change clip
+            <kbd>&larr;</kbd> <kbd>&rarr;</kbd> change clip
           </p>
-        </div>
-      </section>
+        </section>
+      </div>
 
-      <section className="playlist" aria-labelledby="playlist-title">
-        <h2 id="playlist-title" className="kicker">
-          All clips
+      <section className="wrap playlist" aria-labelledby="playlist-title">
+        <h2 id="playlist-title" className="k">
+          <span className="k__seg">All clips</span>
+          <span className="k__rule" aria-hidden="true" />
+          {total}
         </h2>
         <ul className="playlist__grid" aria-label="Clip playlist">
           {CLIPS.map((item, i) => {
@@ -299,18 +301,20 @@ export function ClipsPage({
                     <span className="pcard__state" aria-hidden="true">
                       {active ? (
                         <>
-                          <i className="tally-dot" /> Now playing
+                          <i className="tally" /> On air
                         </>
                       ) : (
-                        <PlayIcon size={14} />
+                        <PlayIcon size={13} />
                       )}
                     </span>
                   </span>
-                  <span className="pcard__num" aria-hidden="true">
-                    {pad(i + 1)}
+                  <span className="pcard__text">
+                    <span className="pcard__num" aria-hidden="true">
+                      {pad(i + 1)}
+                    </span>
+                    <span className="pcard__title">{item.title}</span>
+                    <span className="pcard__note">{item.note}</span>
                   </span>
-                  <span className="pcard__title">{item.title}</span>
-                  <span className="pcard__note">{item.note}</span>
                 </button>
               </li>
             )

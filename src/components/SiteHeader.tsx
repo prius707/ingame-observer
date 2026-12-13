@@ -4,12 +4,13 @@ import type { View } from '../paths'
 import type { PageView } from '../nav'
 import { PREVIEW_HOST } from '../env'
 import { RouteLink } from './RouteLink'
+import { ObsMark } from './Icons'
 import { SocialLinks } from './SocialLinks'
 
 const DRAWER_LINKS: { to: PageView; label: string }[] = [
-  { to: 'home', label: 'The pitch' },
+  { to: 'home', label: 'Home' },
   ...PAGE_LINKS.map((l) => ({ to: l.href.slice(1) as PageView, label: l.label })),
-  { to: 'contact', label: 'Book' },
+  { to: 'contact', label: 'Book prius' },
 ]
 
 export function SiteHeader({ view }: { view: View }) {
@@ -80,7 +81,7 @@ export function SiteHeader({ view }: { view: View }) {
 
   const headerClass = [
     'site-header',
-    scrolled ? 'is-scrolled' : '',
+    scrolled || view !== 'home' ? 'is-solid' : '',
     menuOpen ? 'is-open' : '',
   ]
     .filter(Boolean)
@@ -90,7 +91,7 @@ export function SiteHeader({ view }: { view: View }) {
     <header className={headerClass}>
       <div className="site-header__bar">
         <RouteLink to="home" className="brand" onClick={close}>
-          <span className="brand__tally" aria-hidden="true" />
+          <ObsMark className="brand__mark" />
           <span className="brand__word">prius</span>
           <span className="sr-only"> — home</span>
         </RouteLink>
@@ -121,12 +122,12 @@ export function SiteHeader({ view }: { view: View }) {
 
         <RouteLink
           to="contact"
-          className="btn btn--book"
+          className="btn btn--live btn--book"
           aria-current={view === 'contact' ? 'page' : undefined}
           onClick={close}
         >
-          <span className="rec" aria-hidden="true" />
-          Book<span className="sr-only"> observing</span>
+          <span className="tally tally--pulse" aria-hidden="true" />
+          Book prius
         </RouteLink>
 
         <button
@@ -173,7 +174,7 @@ export function SiteHeader({ view }: { view: View }) {
         </nav>
         <div className="drawer__meta">
           <p className="drawer__avail">
-            <span className="tally-dot" aria-hidden="true" />
+            <span className="tally" aria-hidden="true" />
             {SITE.availability}
           </p>
           <address>

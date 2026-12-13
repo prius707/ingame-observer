@@ -14,18 +14,8 @@ import {
 export type PlacedEvent = { year: number; event: EventEntry }
 export type EventRef = { year: number; name: string }
 
-/** Home page "Stages" grid, in display order. The first one renders large. */
-export const FEATURED_EVENTS: readonly EventRef[] = [
-  { year: 2024, name: 'VALORANT Champions Seoul' },
-  { year: 2023, name: 'VALORANT Champions Los Angeles' },
-  { year: 2026, name: 'VALORANT Champions Shanghai' },
-  { year: 2022, name: 'VALORANT Champions Istanbul' },
-  { year: 2019, name: 'IEM Katowice Major' },
-  { year: 2025, name: 'VALORANT Champions Paris' },
-  { year: 2018, name: 'ELEAGUE Major Boston' },
-  { year: 2022, name: 'BLAST Premier Fall Finals' },
-  { year: 2017, name: 'PGL Major Kraków' },
-]
+/** VCT international LANs (regional "Stage 1 Masters" style names do not match). */
+const VCT_INTERNATIONAL = /^(?:VALORANT|VCT) (Champions|Masters|LOCK\/\/IN) (.+)$/
 
 export function findEvent(
   ref: EventRef,
@@ -36,9 +26,69 @@ export function findEvent(
   return event ? { year: ref.year, event } : null
 }
 
-/** Featured refs that exist and have a still; unknown refs are dropped. */
-export function featuredEvents(
-  refs: readonly EventRef[] = FEATURED_EVENTS,
+/** "VALORANT Masters Reykjavík" -> { kind: 'Masters', city: 'Reykjavík' }. */
+export function vctInternationalParts(
+  name: string,
+): { kind: 'Champions' | 'Masters' | 'LOCK//IN'; city: string } | null {
+  const m = VCT_INTERNATIONAL.exec(name)
+  if (!m) return null
+  return { kind: m[1] as 'Champions' | 'Masters' | 'LOCK//IN', city: m[2] }
+}
+
+export type VctSeason = {
+  year: number
+  /** Masters / LOCK//IN stops in calendar order (data lists newest first). */
+  stops: PlacedEvent[]
+  champions: PlacedEvent | null
+}
+
+/** One entry per VCT year with an international, oldest first. */
+export function vctSeasons(years: readonly EventYear[] = EVENT_YEARS): VctSeason[] {
+  return years
+    .map((y) => {
+      const intl = y.events
+        .filter((e) => vctInternationalParts(e.name))
+        .map((event) => ({ year: y.year, event }))
+      const isChamps = (p: PlacedEvent) => vctInternationalParts(p.event.name)?.kind === 'Champions'
+      return {
+        year: y.year,
+        stops: intl.filter((p) => !isChamps(p)).reverse(),
+        champions: intl.find(isChamps) ?? null,
+      }
+    })
+    .filter((s) => s.champions || s.stops.length > 0)
+    .sort((a, b) => a.year - b.year)
+}
+
+/** Flat list of every VCT international, oldest first (season order). */
+export function vctInternationals(years: readonly EventYear[] = EVENT_YEARS): PlacedEvent[] {
+  return vctSeasons(years).flatMap((s) => [...s.stops, ...(s.champions ? [s.champions] : [])])
+}
+
+/** Counter-Strike Majors proper (qualifiers and Minors excluded), newest first. */
+export function csMajors(years: readonly EventYear[] = EVENT_YEARS): PlacedEvent[] {
+  return years.flatMap((y) =>
+    y.events
+      .filter((e) => e.game === 'CS' && /\bMajor\b/.test(e.name) && !/Qualifier/i.test(e.name))
+      .map((event) => ({ year: y.year, event })),
+  )
+}
+
+/** Counter-Strike stages for the home page strip, in display order. */
+export const CS_STAGES: readonly EventRef[] = [
+  { year: 2022, name: 'BLAST Premier Fall Finals' },
+  { year: 2021, name: 'BLAST Premier World Final' },
+  { year: 2019, name: 'IEM Sydney' },
+  { year: 2018, name: 'ESL One Cologne' },
+  { year: 2018, name: 'IEM World Championship' },
+  { year: 2018, name: 'ESL One Belo Horizonte' },
+  { year: 2017, name: 'ESL One New York' },
+  { year: 2016, name: 'ESL One New York' },
+]
+
+/** Refs that exist and have a still; unknown refs are dropped. */
+export function placedWithPhotos(
+  refs: readonly EventRef[],
   years: readonly EventYear[] = EVENT_YEARS,
 ): PlacedEvent[] {
   return refs
@@ -94,19 +144,19 @@ const HIGHLIGHT = [
   /\bMajor\b/,
 ]
 
+/** Internationals, Majors, and Emmy coverage — no qualifiers. */
+export function isHighlightEvent(e: Pick<EventEntry, 'name' | 'emmy'>): boolean {
+  return (
+    !/Qualifier/i.test(e.name) && (Boolean(e.emmy) || HIGHLIGHT.some((re) => re.test(e.name)))
+  )
+}
+
 /** Internationals, Majors, and Emmy coverage for the CV — no qualifiers. */
 export function highlightEvents(
   years: readonly EventYear[] = EVENT_YEARS,
 ): { year: number; events: EventEntry[] }[] {
   return years
-    .map((y) => ({
-      year: y.year,
-      events: y.events.filter(
-        (e) =>
-          !/Qualifier/i.test(e.name) &&
-          (Boolean(e.emmy) || HIGHLIGHT.some((re) => re.test(e.name))),
-      ),
-    }))
+    .map((y) => ({ year: y.year, events: y.events.filter(isHighlightEvent) }))
     .filter((y) => y.events.length > 0)
 }
 

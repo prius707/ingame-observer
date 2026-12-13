@@ -39,20 +39,29 @@ export function ContactPage() {
   }
 
   return (
-    <article className="book wrap">
-      <header className="page-head">
-        <p className="kicker">
-          <span className="tally-dot" aria-hidden="true" />
-          Booking
+    <article className="book">
+      <header className="wrap page-head book__head">
+        <p className="k">
+          <span className="tally tally--pulse" aria-hidden="true" />
+          <span className="k__seg">Availability</span>
+          <span className="k__rule k__more" aria-hidden="true" />
+          <span className="k__more">{SITE.availability}</span>
         </p>
-        <h1 className="page-title">Book observing</h1>
-        <p className="page-lead">{SITE.positioning}</p>
+        <h1 className="page-title display">
+          Put me <span className="serif">in the chair.</span>
+        </h1>
+        <p className="lead">
+          {SITE.positioning} Send the event, the dates and the game, and we&rsquo;ll take it
+          from there.
+        </p>
       </header>
 
-      <div className="book__grid">
+      <div className="wrap book__grid">
         <section className="book__direct" aria-labelledby={`${id}-direct`}>
-          <h2 id={`${id}-direct`} className="kicker">
-            Email
+          <h2 id={`${id}-direct`} className="k">
+            <span className="k__seg">Email</span>
+            <span className="k__rule" aria-hidden="true" />
+            Fastest
           </h2>
           <p className="book__email">
             <a href={SOCIAL.mailto} aria-label={BOOKING.aria}>
@@ -68,14 +77,14 @@ export function ContactPage() {
               {copied ? 'Email address copied' : ''}
             </span>
           </p>
-          <dl className="facts">
+          <dl className="book__facts">
             <div>
               <dt>Availability</dt>
               <dd>{SITE.availability}</dd>
             </div>
             <div>
               <dt>Based</dt>
-              <dd>{SOCIAL.location}</dd>
+              <dd>{SOCIAL.location}. Will travel.</dd>
             </div>
             <div>
               <dt>Games</dt>
@@ -94,17 +103,18 @@ export function ContactPage() {
           <SocialLinks className="book__social" />
         </section>
 
-        <form className="book__form" onSubmit={onSubmit} aria-labelledby={`${id}-form`}>
-          <h2 id={`${id}-form`} className="kicker">
-            Or fill in the basics
-          </h2>
+        <form className="callsheet" onSubmit={onSubmit} aria-labelledby={`${id}-form`}>
+          <div className="callsheet__head">
+            <h2 id={`${id}-form`}>Call sheet</h2>
+            <span aria-hidden="true">Draft &middot; opens in your mail app</span>
+          </div>
           <div className="field">
             <label htmlFor={`${id}-event`}>Event</label>
             <input
               id={`${id}-event`}
               name="event"
               autoComplete="off"
-              placeholder="League, tournament, or series"
+              placeholder="League, tournament or series"
             />
           </div>
           <div className="field-row">
@@ -142,17 +152,19 @@ export function ContactPage() {
               id={`${id}-notes`}
               name="notes"
               rows={4}
-              placeholder="Stage, role, crew — anything useful"
+              placeholder="Stage, role, crew size, anything useful"
             />
           </div>
-          <button type="submit" className="btn btn--light btn--lg">
-            Open in your mail app
-            <ArrowRight className="arrow" />
-          </button>
-          <p className="book__hint">
-            Opens your mail app with Event / Dates filled in. Same address if you just
-            write. Nothing is sent from this page.
-          </p>
+          <div className="callsheet__foot">
+            <button type="submit" className="btn btn--live btn--lg">
+              Open in your mail app
+              <ArrowRight className="arrow" />
+            </button>
+            <p className="book__hint">
+              Fills a new email to {SOCIAL.email} with these details. Nothing is sent from
+              this page.
+            </p>
+          </div>
         </form>
       </div>
     </article>

@@ -9,18 +9,22 @@ import {
   FLICKR_CREDIT,
 } from '../src/events.ts'
 import {
-  FEATURED_EVENTS,
+  CS_STAGES,
+  csMajors,
   emmyEvents,
   emmyLabel,
   eventStats,
-  featuredEvents,
   findEvent,
   highlightEvents,
   photoCreditFor,
+  placedWithPhotos,
   shortEventName,
+  vctInternationalParts,
+  vctInternationals,
+  vctSeasons,
 } from '../src/eventInsights.ts'
 import { eventThumbSrc } from '../src/paths.ts'
-import { HERO_STILL } from '../src/heroStill.ts'
+import { HERO_SCENES } from '../src/heroScenes.ts'
 import { CLIPS, clipForQuote } from '../src/clips.ts'
 import { CV_QUOTES } from '../src/quotes.ts'
 import {
@@ -28,28 +32,75 @@ import {
   bookingSubject,
   buildBookingMailto,
 } from '../src/booking.ts'
-import { pitchLabel, pitchScale } from '../src/sliderPos.ts'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
-test('every featured event exists, has a still, and is listed once', () => {
-  const featured = featuredEvents()
-  assert.equal(featured.length, FEATURED_EVENTS.length, 'a featured ref did not resolve')
-  const keys = featured.map((p) => `${p.year}-${p.event.name}`)
-  assert.equal(new Set(keys).size, keys.length)
-  assert.ok(featured[0].event.emmy === 'winner', 'lead card should be the Emmy win')
+test('VCT internationals: 18 events, 2021-2026, Champions closes every season', () => {
+  const seasons = vctSeasons()
+  assert.deepEqual(
+    seasons.map((s) => s.year),
+    [2021, 2022, 2023, 2024, 2025, 2026],
+  )
+  for (const season of seasons) {
+    assert.ok(season.champions, `${season.year} has no Champions`)
+    assert.equal(season.stops.length, 2, `${season.year} stops`)
+  }
+  const all = vctInternationals()
+  // Home page copy says "18 for 18" — update it with this number.
+  assert.equal(all.length, 18)
+  assert.ok(all.every((p) => p.event.photo), 'every international needs a still')
+  assert.equal(all[0].event.name, 'VALORANT Masters Reykjavík')
+  assert.equal(all[0].year, 2021)
+  assert.equal(all.at(-1)?.event.name, 'VALORANT Champions Shanghai')
+  // Regional "Stage 1 Masters" and Kickoffs are not internationals.
+  assert.equal(vctInternationalParts('VCT North America Stage 1 Masters'), null)
+  assert.equal(vctInternationalParts('VCT Americas Kickoff'), null)
+  assert.deepEqual(vctInternationalParts('VCT LOCK//IN São Paulo'), {
+    kind: 'LOCK//IN',
+    city: 'São Paulo',
+  })
+  assert.deepEqual(vctInternationalParts('VALORANT Champions Los Angeles'), {
+    kind: 'Champions',
+    city: 'Los Angeles',
+  })
 })
 
-test('hero still copy matches the event data and is not repeated in the grid', () => {
-  const photo = findEvent(HERO_STILL)?.event.photo
-  assert.ok(photo, 'hero still event missing or has no photo')
-  assert.equal(HERO_STILL.imageUrl, photo.imageUrl)
-  assert.equal(HERO_STILL.pageUrl, photo.pageUrl)
-  assert.equal(HERO_STILL.credit, photoCreditFor(photo))
-  assert.ok(fs.existsSync(path.join(root, 'public', HERO_STILL.imageUrl)))
-  assert.ok(
-    !FEATURED_EVENTS.some((r) => r.year === HERO_STILL.year && r.name === HERO_STILL.name),
+test('Counter-Strike Majors: four, no qualifiers or Minors; CS strip resolves', () => {
+  const majors = csMajors()
+  // Home page copy says "four Majors" — update it with this number.
+  assert.deepEqual(
+    majors.map((p) => `${p.year} ${p.event.name}`),
+    [
+      '2019 IEM Katowice Major',
+      '2018 ELEAGUE Major Boston',
+      '2017 PGL Major Kraków',
+      '2017 ELEAGUE Major Atlanta',
+    ],
   )
+  assert.ok(majors.every((p) => p.event.photo))
+  const strip = placedWithPhotos(CS_STAGES)
+  assert.equal(strip.length, CS_STAGES.length, 'a CS strip ref did not resolve')
+  assert.ok(strip.every((p) => p.event.game === 'CS'))
+  const keys = [...strip, ...majors].map((p) => `${p.year}-${p.event.name}`)
+  assert.equal(new Set(keys).size, keys.length, 'strip repeats a Major')
+})
+
+test('hero cameras match the event data and are not repeated', () => {
+  assert.ok(HERO_SCENES.length >= 2)
+  const keys = new Set<string>()
+  for (const scene of HERO_SCENES) {
+    const photo = findEvent({ year: scene.year, name: scene.name })?.event.photo
+    assert.ok(photo, `hero scene ${scene.name} missing or has no photo`)
+    assert.equal(scene.imageUrl, photo.imageUrl)
+    assert.equal(scene.pageUrl, photo.pageUrl)
+    assert.equal(scene.credit, photoCreditFor(photo))
+    assert.equal(scene.game, findEvent(scene)?.event.game)
+    assert.ok(fs.existsSync(path.join(root, 'public', scene.imageUrl)))
+    assert.ok(scene.focus.every((n) => n >= 0 && n <= 1))
+    assert.ok(scene.alt.length > 20)
+    keys.add(scene.imageUrl)
+  }
+  assert.equal(keys.size, HERO_SCENES.length)
 })
 
 test('event stats add up and match the Emmy copy (one win, four nominations)', () => {
@@ -60,7 +111,7 @@ test('event stats add up and match the Emmy copy (one win, four nominations)', (
   assert.equal(stats.withPhoto, all.filter((e) => e.photo).length)
   assert.equal(stats.firstYear, Math.min(...EVENT_YEARS.map((y) => y.year)))
   assert.equal(stats.lastYear, Math.max(...EVENT_YEARS.map((y) => y.year)))
-  // PITCHES and CV copy say "four nominations, one win" — update both together.
+  // CV and home page copy say "four nominations, one win" — update them together.
   assert.equal(stats.emmyWins, 1)
   assert.equal(stats.emmyNominations, 4)
   assert.equal(emmyEvents('winner').length, 1)
@@ -165,20 +216,4 @@ test('booking mailto keeps the Event/Dates shape and sanitises input', () => {
   assert.ok(!/[\r\n]/.test(bookingSubject({ event: 'a\nb\rc' })))
   assert.ok(bookingSubject({ event: 'x'.repeat(500) }).length < 120)
   assert.ok(bookingBody({ notes: 'y'.repeat(5000) }).length < 1700)
-})
-
-test('pitch scale shrinks long pitches within bounds; labels match the slider', () => {
-  let prev = Infinity
-  for (const w of [10, 48, 72, 150, 220, 280, 340, 420, 480, 2000]) {
-    const s = pitchScale(w)
-    assert.ok(s >= 0.78 && s <= 1.7, `scale ${s} for ${w}`)
-    assert.ok(s <= prev, 'scale should not grow with length')
-    prev = s
-  }
-  assert.equal(pitchScale(0), 1)
-  assert.equal(pitchScale(Number.NaN), 1)
-  assert.equal(pitchLabel(0, 12), 'Soft sell')
-  assert.equal(pitchLabel(6, 12), 'Balanced')
-  assert.equal(pitchLabel(9, 12), 'Hard sell')
-  assert.equal(pitchLabel(12, 12), 'Maximum hard sell')
 })

@@ -4,19 +4,33 @@ This repository deploys continuously to GitHub Pages from `main` (`.github/workf
 
 ## Unreleased — redesign (`redesign` branch, preview at https://redesign.ingame.observer/)
 
-- New visual system: near-black broadcast look with a camera-viewfinder frame, tally-light red for live/booking and Emmy gold for awards. Fonts are still self-hosted: Archivo (variable width) for display and text, Instrument Serif italic for quotes, IBM Plex Mono for HUD labels. Work Sans and Libre Caslon Text were removed.
-- Home keeps the getcoleman.com-style pitch, now inside a viewfinder with a HUD (tally state, Cam 1, Sports Emmy bug, LA clock) and a console-fader slider with a lit tick meter. Below the hero: credentials (Emmy win, four nominations, 15+ years, event count from the data), a Stages grid of featured stills, the caster roasts linked to their clips, and partners.
-- Max hard sell no longer strobes black/white. The top of the range goes "on air" instead: red frame and tint, stamps, a breaking-news crawl, and the mascot, with no flashing, so the photosensitivity warning step is gone. `nextPitchPos` / `initialPitchPos` in `src/sliderPos.ts` are kept, and still tested, in case the strobe comes back.
-- Events: stat row, sticky filters with a live count, per-year photo cards with broadcast lower-thirds plus a compact list for events without stills, and a keyboard-friendly `<dialog>` lightbox that shows each photo's credit and license.
-- Clips: Twitch-style layout with a rolling curated chat column (static with reduced motion), a now-playing panel, and a playlist grid.
-- CV: résumé layout with a facts sidebar, an Internationals & Majors list derived from the event data, and a light print stylesheet for Print / save as PDF.
-- Book (`/contact`): large email address with a copy button and an optional form that only composes a `mailto:` (nothing is sent from the page).
-- Privacy text unchanged, restyled with a table of contents. 404 is now a "No signal" colour-bars slate.
-- Header Book button goes to `/contact`. Internal links are real `<a href>`s, so cmd/ctrl-click opens a new tab. Home ← / → still move the slider, and ↑ / ↓ scroll the page again.
-- Performance: `public/event-thumbs/*.webp` (720px, about half the bytes of the stills) for the grids, the Archivo latin file is preloaded, and the home sections below the hero are lazy-loaded so the event list isn't in the first-load bundle.
-- New share card (`public/og-image.jpg?v=3`) rendered from the new `scripts/og-card.html`.
-- Preview tooling: `VITE_PREVIEW_HOST` build mode, `scripts/deploy-preview.sh`, and `docs/redesign-preview.md`.
-- Tests: `tests/redesign.test.ts` covers featured events, stats vs. the Emmy copy, CV highlights, photo credits, thumbnails (missing or orphaned), quote-to-clip links, the booking mailto, and pitch sizing.
+A ground-up redesign for people hiring an observer. The hard-sell slider and everything built around it are gone.
+
+- **Concept.** The observer is the camera inside the game. Stills sit in monochrome, and colour, the red tally and viewfinder corners mean "on air". Fonts are still self-hosted: Archivo (variable width) for display and text, Instrument Serif italic for accents and quotes, IBM Plex Mono for labels. Work Sans and Libre Caslon Text were removed.
+- **Home.**
+  - Hero: "I frame the fight." over a monochrome arena with a live camera frame that shows it in colour. The frame trails the pointer, drifts on its own when idle, and a four-camera switcher (Champions LA, Katowice Major, Americas final, ESL One Cologne) cuts between arenas, with an Auto toggle. Reduced motion holds the frame still and turns off auto cuts.
+  - Below the hero:
+    - At a glance: 18/18, 4 Majors, total events, 15+ years.
+    - "Every VCT international. 18 for 18." A wall of every Masters, LOCK//IN and Champions since 2021, one column per year.
+    - Sports Emmy: the win plus four nominations, each opening its photo.
+    - The job.
+    - "Four Majors deep." Counter-Strike stages.
+    - "Reviews are mixed.": co-stream quotes linked to their clips.
+    - Partners and the Riot patch 3.04 credit.
+- **Every page** ends with a "Chair's open." booking footer (except Book and Privacy).
+- **Events.** "161 events and counting": a stat row, sticky filters (game, Internationals & Majors, Sports Emmy), a year index, monochrome photo tiles with the `<dialog>` lightbox, and a compact list for events without stills.
+- **Clips.** "The co-stream has notes." Player, now-playing panel with the quote, and playlist. The fake chat column is gone.
+- **CV.** A paper sheet on screen that prints as the same sheet: profile, experience, partners, recognition, and Internationals & Majors from the data.
+- **Book.** Large email address with copy, plus the optional `mailto:` composer styled as a call sheet. Nothing is sent from the page.
+- **Privacy.** Restyled. It now says the site stores nothing in the browser, since the slider's `sessionStorage` is gone, and the 7TV emote line was dropped. 404: "Missed the play.", with the s1mple 1v2 clip.
+- **Removed:**
+  - The pitch slider (`PITCHES`, `src/sliderPos.ts`, Fader).
+  - The chat ticker (`src/chatLines.ts`, `public/emotes/`).
+  - The mascot (`public/mascot/`).
+  - The getcoleman.com credit line, along with the slider it credited.
+- **Data helpers** in `src/eventInsights.ts`: `vctSeasons`, `vctInternationals`, `vctInternationalParts`, `csMajors`, `CS_STAGES`, `placedWithPhotos`, `isHighlightEvent`. Hero stills are pinned in `src/heroScenes.ts`.
+- **New share card** (`public/og-image.jpg?v=4`) from `scripts/og-card.html`, matching the hero.
+- **Tests.** `tests/redesign.test.ts` pins 18 internationals (2021–2026, two stops and a Champions each), the four Majors, the hero stills against the event data, Emmy counts, thumbnails, quote-to-clip links and the booking mailto.
 
 ## 2026-11-26
 

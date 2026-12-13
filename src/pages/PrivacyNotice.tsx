@@ -2,13 +2,19 @@ import { CONTROLLER_EMAIL, SOCIAL } from '../data'
 import { SECURITY_TXT } from '../contact.ts'
 import './privacy.css'
 
-export function PrivacyNotice({ storageKey }: { storageKey: string }) {
+const UPDATED = '13 December 2026'
+
+export function PrivacyNotice() {
   return (
     <article className="privacy wrap">
       <header className="page-head">
-        <p className="kicker">Legal &middot; Last updated: 16 September 2026</p>
-        <h1 className="page-title">Privacy</h1>
-        <p className="page-lead privacy__lead">
+        <p className="k">
+          <span className="k__seg">Legal</span>
+          <span className="k__rule" aria-hidden="true" />
+          Last updated {UPDATED}
+        </p>
+        <h1 className="page-title display">Privacy</h1>
+        <p className="lead privacy__lead">
           Personal hiring site for David &ldquo;prius&rdquo; Kuntz. This page
           describes what actually happens when you use{' '}
           <a href="https://ingame.observer/">ingame.observer</a>. It is not a
@@ -19,7 +25,7 @@ export function PrivacyNotice({ storageKey }: { storageKey: string }) {
 
       <div className="privacy__grid">
         <nav className="privacy__toc" aria-label="On this page">
-          <p className="kicker">On this page</p>
+          <p className="k">On this page</p>
           <ol>
             <li>
               <a href="#privacy-who-is-responsible">Who is responsible</a>
@@ -29,9 +35,6 @@ export function PrivacyNotice({ storageKey }: { storageKey: string }) {
             </li>
             <li>
               <a href="#privacy-hosting-and-server-logs">Hosting and server logs</a>
-            </li>
-            <li>
-              <a href="#privacy-session-storage">Session storage</a>
             </li>
             <li>
               <a href="#privacy-when-you-contact-me">When you contact me</a>
@@ -92,8 +95,8 @@ export function PrivacyNotice({ storageKey }: { storageKey: string }) {
               event still does not call Flickr or Smugmug.
             </li>
             <li>
-              No first-party cookies. The only client storage is tab-scoped{' '}
-              <code>sessionStorage</code> for the slider (below).
+              No cookies and no browser storage: nothing is written to{' '}
+              <code>localStorage</code> or <code>sessionStorage</code>.
             </li>
           </ul>
 
@@ -135,15 +138,6 @@ export function PrivacyNotice({ storageKey }: { storageKey: string }) {
               Cloudflare privacy policy
             </a>
             .
-          </p>
-
-          <h2 id="privacy-session-storage" className="privacy__h">Session storage</h2>
-          <p>
-            For this browser tab only, the site may store the hard-sell slider
-            position (<code>{storageKey}</code>). That stays on your device,
-            isn&rsquo;t a cookie, and clears when the tab closes. Block storage
-            and everything still works with defaults. Strictly necessary for
-            remembering the slider in the current tab.
           </p>
 
           <h2 id="privacy-when-you-contact-me" className="privacy__h">When you contact me</h2>
@@ -197,9 +191,6 @@ export function PrivacyNotice({ storageKey }: { storageKey: string }) {
               Email: kept as long as needed to reply or book work, then according
               to my mailbox practice.
             </li>
-            <li>
-              Slider <code>sessionStorage</code>: until the tab closes.
-            </li>
           </ul>
 
           <h2 id="privacy-your-rights" className="privacy__h">Your rights</h2>
@@ -229,19 +220,16 @@ export function PrivacyNotice({ storageKey }: { storageKey: string }) {
 
           <h2 id="privacy-cookies-and-eprivacy" className="privacy__h">Cookies and ePrivacy</h2>
           <p>
-            No cookies anywhere on this origin. Slider memory is{' '}
-            <code>sessionStorage</code> key <code>{storageKey}</code> — tab
-            scoped, not a cookie, strictly necessary for that UI. There is no
-            cookie wall.
+            No cookies anywhere on this origin, and no <code>localStorage</code>{' '}
+            or <code>sessionStorage</code> either. Nothing to consent to, so there
+            is no cookie wall.
           </p>
 
           <h2 id="privacy-photos-and-clips" className="privacy__h">Photos &amp; clips</h2>
           <p>
             Event stills are local copies with credit links back to the original
             Flickr / ESL / organizer albums (Riot / VCT Americas / BLAST / etc.).
-            Clips are local files with links to the Twitch originals. The chat
-            ticker uses self-hosted 7TV emote frames, not a live Twitch feed.
-            Rights stay with the photographers and organizers unless a source page
+            Clips are local files with links to the Twitch originals. Rights stay with the photographers and organizers unless a source page
             says otherwise.
           </p>
 
@@ -263,7 +251,7 @@ export function PrivacyNotice({ storageKey }: { storageKey: string }) {
             <a href={SECURITY_TXT}>security.txt</a>
           </p>
 
-          <p className="privacy__updated">Last updated: 16 September 2026</p>
+          <p className="privacy__updated">Last updated: {UPDATED}</p>
         </div>
       </div>
     </article>

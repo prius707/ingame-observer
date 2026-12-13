@@ -10,69 +10,77 @@ const S1MPLE = CLIPS.find((c) => c.file === 's1mple-1v2')
 export function NotFoundPage() {
   return (
     <article className="nf wrap">
-      <div className="nf__grid">
-        <header className="nf__intro">
-          <p className="kicker">
-            <span className="tally-dot" aria-hidden="true" />
-            404 &middot; No signal
-          </p>
-          <h1 className="page-title nf__title">Missed the play.</h1>
-          <p className="page-lead">
-            This URL isn&rsquo;t on the broadcast. Prius is observing a different map.
-          </p>
-          <nav className="nf__recover" aria-label="Still on the site">
-            <RouteLink to="home" className="btn btn--light">
-              Back to the pitch
-            </RouteLink>
-            <RouteLink to="cv" className="btn">
-              CV
-            </RouteLink>
-            <RouteLink to="clips" className="btn">
-              Clips
-            </RouteLink>
-            <RouteLink to="events" className="btn">
-              Events
-            </RouteLink>
-            <RouteLink to="contact" className="btn">
-              Book observing
-            </RouteLink>
-          </nav>
-        </header>
+      <header className="nf__intro">
+        <p className="k">
+          <span className="tally tally--pulse" aria-hidden="true" />
+          <span className="k__seg">404</span>
+          <span className="k__rule" aria-hidden="true" />
+          No signal
+        </p>
+        <h1 className="page-title display">
+          Missed <span className="serif">the play.</span>
+        </h1>
+        <p className="lead">
+          This URL isn&rsquo;t on the broadcast. Even the camera misses one now and then. Ask
+          TenZ.
+        </p>
+        <nav className="nf__recover" aria-label="Back on air">
+          <RouteLink to="home" className="btn btn--light">
+            Back to the broadcast
+            <ArrowRight className="arrow" />
+          </RouteLink>
+          <RouteLink to="events" className="btn">
+            Events
+          </RouteLink>
+          <RouteLink to="clips" className="btn">
+            Clips
+          </RouteLink>
+          <RouteLink to="contact" className="btn">
+            Book prius
+          </RouteLink>
+        </nav>
+      </header>
 
-        <figure className="nf__monitor">
-          <div className="nf__bars" aria-hidden="true">
-            <div className="nf__bars-top" />
-            <div className="nf__bars-mid" />
-            <div className="nf__bars-low" />
-            <p className="nf__slate">
-              <span>No signal</span>
-              <b>404</b>
-            </p>
-          </div>
-          <div className="nf__replay">
-            <img
-              src={assetPath('404/s1mple-1v2.jpg')}
-              alt="s1mple winning a 1v2 clutch"
-              width={852}
-              height={480}
-              loading="lazy"
-              decoding="async"
-              draggable={false}
-            />
-          </div>
+      <figure className="nf__monitor">
+        <div className="nf__screen vf">
+          <img
+            src={assetPath('404/s1mple-1v2.jpg')}
+            alt="s1mple winning a 1v2 clutch"
+            width={852}
+            height={480}
+            decoding="async"
+            draggable={false}
+          />
+          <span className="nf__tag nf__tag--l" aria-hidden="true">
+            Replay
+          </span>
+          <span className="nf__tag nf__tag--r" aria-hidden="true">
+            <i className="tally" />
+            Missed
+          </span>
+          <span className="nf__big" aria-hidden="true">
+            404
+          </span>
+        </div>
+        {S1MPLE ? (
           <figcaption>
-            <span>
-              <QuoteText text={'Also missed: s1mple\u2019s 1v2.'} />
-            </span>
-            {S1MPLE ? (
-              <RouteLink to="clips" path={clipPath(S1MPLE.slug)} className="more-link">
-                Watch the roast
+            <blockquote className="serif">
+              <p>
+                &ldquo;
+                <QuoteText text={S1MPLE.quote} />
+                &rdquo;
+              </p>
+            </blockquote>
+            <p className="nf__by">
+              <span>{S1MPLE.note}</span>
+              <RouteLink to="clips" path={clipPath(S1MPLE.slug)} className="more">
+                Watch the clip
                 <ArrowRight className="arrow" size={15} />
               </RouteLink>
-            ) : null}
+            </p>
           </figcaption>
-        </figure>
-      </div>
+        ) : null}
+      </figure>
     </article>
   )
 }

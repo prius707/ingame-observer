@@ -6,6 +6,7 @@
     <!--
       Source for public/og-image.jpg (1200×630). Serve the repo root over HTTP
       and screenshot this page: bash scripts/render-og-image.sh
+      Same idea as the home hero: a monochrome arena, one camera frame in colour.
     -->
     <style>
       @font-face {
@@ -15,6 +16,13 @@
         font-stretch: 62% 125%;
         src: url('../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2')
           format('woff2-variations');
+      }
+      @font-face {
+        font-family: 'Instrument Serif';
+        font-style: italic;
+        font-weight: 400;
+        src: url('../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2')
+          format('woff2');
       }
       @font-face {
         font-family: 'IBM Plex Mono';
@@ -33,43 +41,54 @@
         width: 1200px;
         height: 630px;
         overflow: hidden;
-        background: #0a0a0b;
-        color: #f3f1ec;
+        background: #09090a;
+        color: #f4f1ea;
+        font-family: 'Archivo', sans-serif;
         -webkit-font-smoothing: antialiased;
       }
       .card {
         position: relative;
         width: 1200px;
         height: 630px;
-        padding: 44px;
         isolation: isolate;
+        overflow: hidden;
       }
-      .bg {
+      /* 1024×683 still, cover-scaled to 1200×800, anchored 50% 42%. */
+      .plate {
         position: absolute;
-        inset: 0;
-        z-index: -2;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: 50% 40%;
-        filter: grayscale(1) contrast(1.15) brightness(0.62);
-        opacity: 0.4;
+        left: 0;
+        top: -71.6px;
+        width: 1200px;
+        height: 800.4px;
+        background: url('../public/event-photos/53143669355.jpg') 0 0 / 1200px 800.4px no-repeat;
       }
-      .card::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        background:
-          radial-gradient(120% 100% at 25% 60%, rgb(10 10 11 / 0.1), rgb(10 10 11 / 0.85) 75%),
-          linear-gradient(to bottom, rgb(10 10 11 / 0.6), transparent 30%, transparent 55%, #0a0a0b);
+      .plate--base {
+        z-index: -3;
+        filter: grayscale(1) brightness(0.4) contrast(1.18);
       }
       .frame {
-        --c: rgb(255 255 255 / 0.7);
-        --l: 34px;
-        --w: 3px;
         position: absolute;
-        inset: 28px;
+        left: 610px;
+        top: 96px;
+        width: 520px;
+        height: 292.5px;
+        overflow: hidden;
+        z-index: -1;
+        box-shadow:
+          0 0 0 1px rgb(255 255 255 / 0.3),
+          0 26px 80px rgb(0 0 0 / 0.6);
+      }
+      .frame .plate {
+        left: -610px;
+        top: calc(-96px - 71.6px);
+        filter: saturate(1.2) contrast(1.06) brightness(1.05);
+      }
+      .corners {
+        --c: rgb(255 255 255 / 0.92);
+        --l: 22px;
+        --w: 2.5px;
+        position: absolute;
+        inset: 10px;
         background:
           linear-gradient(var(--c) 0 0) top left / var(--l) var(--w),
           linear-gradient(var(--c) 0 0) top left / var(--w) var(--l),
@@ -81,111 +100,130 @@
           linear-gradient(var(--c) 0 0) bottom right / var(--w) var(--l);
         background-repeat: no-repeat;
       }
-      .hud {
+      .tag {
+        position: absolute;
+        top: 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 8px;
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        line-height: 1;
+        color: #fff;
+      }
+      .tag--cam {
+        left: 20px;
+        background: rgb(0 0 0 / 0.62);
+      }
+      .tag--pgm {
+        right: 20px;
+        background: #ff3b2f;
+      }
+      .tag--pgm i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #fff;
+      }
+      .shade {
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        background:
+          linear-gradient(to right, rgb(9 9 10 / 0.92) 0%, rgb(9 9 10 / 0.6) 40%, rgb(9 9 10 / 0) 70%),
+          linear-gradient(to top, #09090a 0%, rgb(9 9 10 / 0.7) 22%, rgb(9 9 10 / 0) 50%);
+      }
+      .brand {
+        position: absolute;
+        left: 64px;
+        top: 58px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 34px;
+        font-weight: 800;
+        font-stretch: 108%;
+        letter-spacing: -0.035em;
+        line-height: 1;
+      }
+      .brand svg {
+        width: 36px;
+        height: 36px;
+      }
+      h1 {
+        position: absolute;
+        left: 60px;
+        bottom: 170px;
+        font-size: 128px;
+        font-weight: 800;
+        font-stretch: 72%;
+        line-height: 0.84;
+        letter-spacing: -0.02em;
+      }
+      h1 span {
+        display: block;
+        font-family: 'Instrument Serif', serif;
+        font-style: italic;
+        font-weight: 400;
+        font-size: 1.06em;
+        letter-spacing: -0.02em;
+      }
+      .foot {
         position: absolute;
         left: 64px;
         right: 64px;
+        bottom: 54px;
         display: flex;
+        align-items: center;
         justify-content: space-between;
-        align-items: center;
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 17px;
-        letter-spacing: 0.16em;
-        word-spacing: 0.1em;
-        text-transform: uppercase;
-        color: #c3bfb6;
+        gap: 24px;
+        padding-top: 22px;
+        border-top: 1px solid rgb(255 255 255 / 0.18);
+        font-size: 22px;
+        color: #c5c0b6;
       }
-      .hud--top {
-        top: 60px;
+      .foot b {
+        color: #f4f1ea;
+        font-weight: 650;
       }
-      .hud--bottom {
-        bottom: 56px;
-        color: #8d8981;
-      }
-      .tally {
-        display: inline-flex;
-        align-items: center;
-        gap: 12px;
-        color: #f3f1ec;
-      }
-      .tally i {
-        width: 14px;
-        height: 14px;
-        border-radius: 50%;
-        background: #ff3b30;
-        box-shadow:
-          0 0 0 4px rgb(255 59 48 / 0.2),
-          0 0 18px rgb(255 59 48 / 0.7);
-      }
-      .bug {
+      .emmy {
         display: inline-flex;
         align-items: center;
         gap: 10px;
-        padding: 8px 14px;
-        border: 2px solid rgb(232 195 106 / 0.6);
-        color: #f1d590;
-        background: rgb(10 10 11 / 0.5);
-      }
-      .copy {
-        position: absolute;
-        left: 64px;
-        right: 64px;
-        top: 150px;
-      }
-      h1 {
-        display: flex;
-        align-items: center;
-        gap: 26px;
-        font-family: 'Archivo', sans-serif;
-        font-weight: 800;
-        font-stretch: 108%;
-        font-size: 168px;
-        line-height: 0.9;
-        letter-spacing: -0.04em;
-      }
-      h1 i {
-        width: 34px;
-        height: 34px;
-        margin-top: 18px;
-        border-radius: 50%;
-        background: #ff3b30;
-        box-shadow:
-          0 0 0 9px rgb(255 59 48 / 0.18),
-          0 0 40px rgb(255 59 48 / 0.65);
-      }
-      .role {
-        margin-top: 26px;
-        font-family: 'Archivo', sans-serif;
-        font-weight: 800;
-        font-stretch: 72%;
-        font-size: 62px;
-        line-height: 0.95;
+        padding: 9px 14px;
+        border: 1.5px solid rgb(232 196 109 / 0.7);
+        color: #f3d78f;
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 15px;
+        letter-spacing: 0.14em;
         text-transform: uppercase;
-      }
-      .role span {
-        color: #8d8981;
+        white-space: nowrap;
       }
     </style>
   </head>
   <body>
     <div class="card">
-      <img
-        class="bg"
-        src="../public/event-photos/20180302_Helena-Kristiansson_IEM-Katowice_02842-XL.jpg"
-        alt=""
-      />
-      <div class="frame"></div>
-      <div class="hud hud--top">
-        <span class="tally"><i></i>On air</span>
-        <span class="bug"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.8 2.7 6 6.5.6-4.9 4.3 1.5 6.4L12 16.8l-5.8 3.3 1.5-6.4-4.9-4.3 6.5-.6z"/></svg>Sports Emmy winner</span>
+      <div class="plate plate--base"></div>
+      <div class="frame">
+        <div class="plate"></div>
+        <span class="corners"></span>
+        <span class="tag tag--cam">CAM 1</span>
+        <span class="tag tag--pgm"><i></i>PGM</span>
       </div>
-      <div class="copy">
-        <h1><i></i>prius</h1>
-        <p class="role">VALORANT &amp; Counter-Strike observer<br /><span>Majors · Masters · Champions</span></p>
-      </div>
-      <div class="hud hud--bottom">
-        <span>ingame.observer</span>
-        <span>Los Angeles · will travel</span>
+      <div class="shade"></div>
+      <p class="brand">
+        <svg viewBox="0 0 26 26" aria-hidden="true">
+          <path d="M1.5 8V1.5H8M18 1.5h6.5V8M24.5 18v6.5H18M8 24.5H1.5V18" fill="none" stroke="#f4f1ea" stroke-width="2.2" />
+          <circle cx="13" cy="13" r="4.2" fill="#ff3b2f" />
+        </svg>
+        prius
+      </p>
+      <h1>I frame <span>the fight.</span></h1>
+      <div class="foot">
+        <span><b>VALORANT &amp; Counter-Strike observer.</b> 18/18 VCT internationals · 4 CS Majors</span>
+        <span class="emmy"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.8 2.7 6 6.5.6-4.9 4.3 1.5 6.4L12 16.8l-5.8 3.3 1.5-6.4-4.9-4.3 6.5-.6z"/></svg>Sports Emmy winner</span>
       </div>
     </div>
   </body>

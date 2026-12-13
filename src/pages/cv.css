@@ -1,313 +1,416 @@
-/* ==========================================================================
-   CV — résumé layout; prints to a clean one-column PDF
-   ========================================================================== */
+/* CV: a sheet of paper on the dark site; prints as the same sheet. */
 
-.cv__head {
-  display: grid;
-  gap: 14px;
-  padding-block: clamp(40px, 7vw, 96px) clamp(32px, 4vw, 56px);
-  border-bottom: 1px solid var(--line-2);
+.cvp {
+  padding-bottom: clamp(64px, 8vw, 120px);
 }
 
-.cv__name {
-  font-size: clamp(56px, 10vw, 150px);
-  font-weight: 800;
-  font-stretch: 70%;
-  line-height: 0.86;
-  letter-spacing: -0.015em;
-  text-transform: uppercase;
+.cvp__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: clamp(28px, 4vw, 48px) 24px;
 }
 
-.cv__role {
-  font-size: clamp(19px, 1.8vw, 26px);
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.cv__handle {
-  color: var(--tally-ink);
-}
-
-.cv__creds {
-  font-size: clamp(16px, 1.3vw, 19px);
-  color: var(--gold-ink);
-}
-
-.cv__pos {
-  max-width: 60ch;
-  color: var(--fg-2);
-}
-
-.cv__actions {
+.cvp__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 10px;
 }
 
-.cv__grid {
+.sheet {
+  max-width: 1080px;
+  margin-inline: auto;
+  padding: clamp(28px, 5vw, 76px) clamp(20px, 5.4vw, 84px) clamp(36px, 5vw, 72px);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.4) inset,
+    0 40px 120px rgb(0 0 0 / 0.55);
+}
+
+.sheet ::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.sheet a {
+  color: var(--ink);
+  text-decoration-color: rgb(0 0 0 / 0.35);
+}
+
+.sheet a:hover {
+  text-decoration-color: currentColor;
+}
+
+.sheet__head {
   display: grid;
-  grid-template-columns: minmax(240px, 0.38fr) minmax(0, 1fr);
-  gap: clamp(28px, 5vw, 88px);
-  padding-top: clamp(28px, 4vw, 48px);
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+  gap: 32px 48px;
+  padding-bottom: 32px;
+  border-bottom: 3px solid var(--ink);
 }
 
-.cv__side .facts {
-  position: sticky;
-  top: calc(var(--header-h) + 28px);
+.sheet__handle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  font-size: 20px;
+  font-weight: 800;
+  font-stretch: 108%;
+  letter-spacing: -0.03em;
 }
 
-.cv__main {
+.sheet__name {
+  font-size: clamp(54px, 8vw, 112px);
+  line-height: 0.84;
+}
+
+.sheet__role {
+  margin-top: 18px;
+  color: var(--ink-2);
+  font-size: clamp(17px, 1.6vw, 21px);
+}
+
+.sheet__contact {
   display: grid;
-  gap: 0;
-  min-width: 0;
+  align-content: end;
+  gap: 12px;
+  font-size: 15px;
 }
 
-.cv-sec {
+.sheet__contact div {
   display: grid;
-  grid-template-columns: minmax(130px, 0.32fr) minmax(0, 1fr);
-  gap: 12px 28px;
-  padding-block: 22px 26px;
-  border-top: 1px solid var(--line);
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 12px;
 }
 
-.cv-sec:first-child {
-  border-top-color: transparent;
-  padding-top: 0;
-}
-
-.cv-sec__title {
+.sheet__contact dt,
+.sheet__h {
+  color: var(--ink-3);
   font-family: var(--mono);
   font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.14em;
+  line-height: 1.6;
   text-transform: uppercase;
-  color: var(--fg-3);
-  padding-top: 5px;
 }
 
-.cv-sec__list {
-  display: grid;
-  gap: 8px;
-  font-size: 17px;
-  line-height: 1.45;
-}
-
-.cv-sec--freelance .cv-sec__list li:first-child {
-  font-family: var(--mono);
-  font-size: 13px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--fg-2);
-}
-
-.cv-sec--freelance .cv-sec__list li:nth-child(2) {
-  font-size: clamp(22px, 2vw, 28px);
-  font-weight: 700;
-  line-height: 1.15;
-}
-
-.cv-sec--partners .cv-sec__list {
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 8px 20px;
-  font-weight: 600;
-}
-
-.cv-sec__list li.is-win {
-  color: var(--gold-ink);
-  font-weight: 600;
-}
-
-.cv-sec--highlights,
-.cv-sec--reviews {
-  grid-template-columns: 1fr;
-}
-
-.cv-sec--highlights .cv-sec__more {
-  margin-top: 6px;
-}
-
-.hl {
-  display: grid;
-}
-
-.hl__year {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  gap: 16px;
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-}
-
-.hl__y {
-  font-family: var(--mono);
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  color: var(--fg-3);
-  padding-top: 2px;
-}
-
-.hl__events {
+.sheet__links {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 22px;
-  font-size: 16px;
+  gap: 4px 12px;
 }
 
-.hl__events li {
-  display: inline-flex;
-  align-items: center;
+.sheet__sec {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 12px 32px;
+  padding-block: 28px;
+  border-bottom: 1px solid rgb(0 0 0 / 0.14);
+}
+
+.sheet__sec:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.sheet__h {
+  padding-top: 4px;
+  color: var(--ink);
+}
+
+.sheet__lede {
+  max-width: 62ch;
+  font-size: clamp(18px, 1.6vw, 21px);
+  line-height: 1.5;
+}
+
+.sheet__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-top: 18px;
+}
+
+.sheet__facts li {
+  padding: 6px 10px;
+  border: 1px solid rgb(0 0 0 / 0.2);
+  font-size: 14px;
+}
+
+.sheet__facts b {
+  font-weight: 800;
+}
+
+.sheet__job {
+  display: grid;
   gap: 10px;
 }
 
-.reviews {
+.sheet__job-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  font-size: 19px;
+}
+
+.sheet__job-head b {
+  font-weight: 800;
+  font-stretch: 86%;
+  font-size: 24px;
+}
+
+.sheet__job-head span {
+  color: var(--ink-3);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.sheet__bullets {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.sheet__bullets li {
+  position: relative;
+  padding-left: 20px;
+  color: var(--ink-2);
+}
+
+.sheet__bullets li::before {
+  content: '';
+  position: absolute;
+  top: 0.68em;
+  left: 0;
+  width: 8px;
+  height: 2px;
+  background: #b8190f;
+}
+
+.sheet__partners {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 800;
+  font-stretch: 80%;
+  letter-spacing: -0.01em;
+}
+
+.sheet__partners li:not(:last-child)::after {
+  content: '/';
+  margin-inline: 12px;
+  color: rgb(0 0 0 / 0.3);
+  font-weight: 400;
+}
+
+.sheet__partners span {
+  color: var(--ink-3);
+  font-size: 0.66em;
+  font-weight: 500;
+  font-stretch: 100%;
+}
+
+.sheet__awards {
+  display: grid;
+  gap: 10px;
+}
+
+.sheet__awards li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 8px;
+  color: var(--ink-2);
+}
+
+.sheet__awards .icon {
+  margin-top: 5px;
+  fill: none;
+  stroke: #8a6a1c;
+  stroke-width: 1.8;
+}
+
+.sheet__awards li.is-win {
+  color: var(--ink);
+  font-size: 18px;
+}
+
+.sheet__awards li.is-win .icon {
+  fill: #b98d22;
+  stroke: none;
+}
+
+.sheet__awards b {
+  font-weight: 750;
+}
+
+.sheet__years {
+  display: grid;
+  gap: 10px;
+}
+
+.sheet__years li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed rgb(0 0 0 / 0.14);
+}
+
+.sheet__years li:last-child {
+  border-bottom: 0;
+}
+
+.sheet__y {
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--ink-3);
+}
+
+.sheet__evs {
+  color: var(--ink-2);
+  font-size: 16px;
+}
+
+.sheet__star {
+  display: inline-block;
+  margin: 0 0 2px 4px;
+  vertical-align: middle;
+}
+
+.sheet__star--winner {
+  color: #b98d22;
+}
+
+.sheet__star--nominated {
+  fill: none;
+  stroke: #8a6a1c;
+  stroke-width: 1.8;
+}
+
+.sheet__more {
+  margin-top: 14px;
+  color: var(--ink-3);
+  font-size: 14px;
+}
+
+.sheet__quotes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px 32px;
+  gap: 22px 32px;
 }
 
-.review p {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: clamp(21px, 1.9vw, 27px);
+.sheet__quotes p {
+  font-size: 23px;
   line-height: 1.15;
-  text-wrap: pretty;
 }
 
-.review footer {
-  margin-top: 10px;
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--fg-3);
+.sheet__quotes footer {
+  margin-top: 8px;
+  color: var(--ink-3);
+  font-size: 13px;
 }
 
-@media (max-width: 960px) {
-  .cv__grid {
-    grid-template-columns: 1fr;
+@media (max-width: 860px) {
+  .sheet__head {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .cv__side .facts {
-    position: static;
-  }
-}
-
-@media (max-width: 640px) {
-  .cv-sec {
-    grid-template-columns: 1fr;
+  .sheet__sec {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .reviews {
-    grid-template-columns: 1fr;
-  }
-
-  .hl__year {
-    grid-template-columns: 1fr;
-    gap: 4px;
+  .sheet__quotes {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media print {
-  .cv__actions,
-  .cv-sec__more {
-    display: none !important;
+  @page {
+    size: letter;
+    margin: 0.5in 0.55in;
   }
 
-  .cv {
-    padding: 0 !important;
-    max-width: none !important;
+  .cvp {
+    padding: 0;
   }
 
-  .cv__head {
-    padding: 0 0 10pt;
-    gap: 4pt;
-    border-color: #000;
+  .cvp__bar {
+    display: none;
   }
 
-  .cv__name {
-    font-size: 34pt;
+  .cvp .wrap {
+    padding: 0;
+    max-width: none;
   }
 
-  .cv__role {
-    font-size: 13pt;
+  .sheet {
+    max-width: none;
+    padding: 0;
+    background: #fff;
+    box-shadow: none;
   }
 
-  .cv__creds,
-  .cv__pos {
-    font-size: 10.5pt;
+  .sheet__head {
+    grid-template-columns: minmax(0, 1fr) 260px;
+    padding-bottom: 18px;
   }
 
-  .cv__grid {
-    display: block;
-    padding-top: 10pt;
+  .sheet__name {
+    font-size: 54px;
   }
 
-  .cv__side .facts {
-    position: static;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0 14pt;
-    margin-bottom: 8pt;
-    border: 0;
-  }
-
-  .facts > div {
-    grid-template-columns: 1fr;
-    gap: 1pt;
-    padding: 4pt 0;
-  }
-
-  .facts dd {
-    font-size: 10pt;
-  }
-
-  .cv-sec {
-    grid-template-columns: 100pt 1fr;
-    padding-block: 5pt;
+  .sheet__sec {
+    grid-template-columns: 130px minmax(0, 1fr);
+    padding-block: 14px;
     break-inside: avoid;
   }
 
-  .cv-sec--highlights,
-  .cv-sec--reviews {
-    grid-template-columns: 1fr;
+  .sheet__lede {
+    font-size: 15px;
   }
 
-  .cv-sec__list,
-  .hl__events {
-    font-size: 9.5pt;
-    gap: 1pt 9pt;
+  .sheet__evs,
+  .sheet__bullets li,
+  .sheet__awards li {
+    font-size: 12.5px;
   }
 
-  .cv-sec--freelance .cv-sec__list li:nth-child(2) {
-    font-size: 12pt;
+  .sheet__awards li.is-win {
+    font-size: 13.5px;
   }
 
-  .hl__year {
-    padding: 2pt 0;
-    grid-template-columns: 34pt 1fr;
+  .sheet__partners {
+    font-size: 17px;
   }
 
-  .facts dt {
-    font-size: 7pt;
+  .sheet__quotes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 24px;
   }
 
-  .reviews {
-    grid-template-columns: 1fr 1fr;
-    gap: 8pt 16pt;
+  .sheet__quotes p {
+    font-size: 15px;
   }
 
-  .review p {
-    font-size: 10.5pt;
+  .sheet__facts li {
+    font-size: 11.5px;
+    padding: 3px 7px;
   }
 
-  .review footer {
-    margin-top: 2pt;
-    font-size: 7pt;
+  .sheet__years li {
+    padding-bottom: 4px;
+    gap: 10px;
   }
 
-  .ebadge--inline {
-    padding: 1pt 3pt;
-    font-size: 7pt;
+  .sheet a {
+    text-decoration: none;
   }
 }

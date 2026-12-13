@@ -1,33 +1,41 @@
 import { SITE, SOCIAL } from '../data'
-import { BOOKING } from '../siteMeta'
-import { SECURITY_TXT } from '../contact.ts'
 import type { View } from '../paths'
 import { RouteLink } from './RouteLink'
 import { SocialLinks } from './SocialLinks'
-import { ArrowLeft, ArrowRight } from './Icons'
+import { ArrowRight, ObsMark } from './Icons'
 
+/** The booking call-to-action closes every page except the booking page itself. */
 function FooterCta() {
   return (
     <section className="cta" aria-labelledby="cta-title">
-      <div className="wrap cta__inner">
-        <p className="kicker">
-          <span className="tally-dot" aria-hidden="true" />
-          Booking
+      <div className="wrap">
+        <p className="k cta__k">
+          <span className="tally tally--pulse" aria-hidden="true" />
+          <span className="k__seg">Availability</span>
+          <span className="k__rule k__more" aria-hidden="true" />
+          <span className="k__more">{SITE.availability}</span>
         </p>
-        <h2 id="cta-title" className="cta__title">
-          Chair&rsquo;s <span>open.</span>
+        <h2 id="cta-title" className="cta__t display">
+          Chair&rsquo;s <span className="serif">open.</span>
         </h2>
-        <div className="cta__side">
-          <p className="cta__lead">{SITE.positioning}</p>
-          <p className="cta__avail">{SITE.availability}</p>
-          <div className="cta__actions">
-            <RouteLink to="contact" className="btn btn--light btn--lg">
-              {BOOKING.longLabel}
-              <ArrowRight className="arrow" />
-            </RouteLink>
-            <a className="cta__email" href={SOCIAL.mailto} aria-label={BOOKING.aria}>
+        <div className="cta__row">
+          <div>
+            <p className="lead cta__lead">
+              Majors, Masters, Champions, league nights. Los Angeles based, on a plane
+              whenever the event needs it.
+            </p>
+            <a className="cta__email" href={SOCIAL.mailto}>
               {SOCIAL.email}
             </a>
+          </div>
+          <div className="cta__actions">
+            <RouteLink to="contact" className="btn btn--live btn--lg">
+              Book prius
+              <ArrowRight className="arrow" />
+            </RouteLink>
+            <RouteLink to="cv" className="btn btn--lg">
+              Read the CV
+            </RouteLink>
           </div>
         </div>
       </div>
@@ -36,33 +44,38 @@ function FooterCta() {
 }
 
 export function SiteFooter({ view }: { view: View }) {
+  const showCta = view !== 'contact' && view !== 'privacy'
   return (
     <footer className="site-footer">
-      {view === 'contact' || view === 'privacy' ? null : <FooterCta />}
-      <div className="wrap footer-bar">
-        <div className="footer-bar__id">
-          <p className="footer-bar__name">
-            {SITE.legalName} <span>&middot; prius</span>
+      {showCta ? <FooterCta /> : null}
+      <div className="wrap foot">
+        <div className="foot__brand">
+          <RouteLink to="home" className="brand">
+            <ObsMark className="brand__mark" />
+            <span className="brand__word">prius</span>
+            <span className="sr-only"> — home</span>
+          </RouteLink>
+          <p>
+            {SITE.legalName}. {SITE.taglineRole}. {SOCIAL.location}.
           </p>
-          <p>{SOCIAL.location}</p>
         </div>
-        <nav className="footer-bar__nav" aria-label="Footer">
-          <RouteLink to="cv">CV</RouteLink>
-          <RouteLink to="clips">Clips</RouteLink>
+        <nav className="foot__nav" aria-label="Footer">
           <RouteLink to="events">Events</RouteLink>
+          <RouteLink to="clips">Clips</RouteLink>
+          <RouteLink to="cv">CV</RouteLink>
           <RouteLink to="contact">Book</RouteLink>
           <RouteLink to="privacy">Privacy</RouteLink>
-          <a href={SECURITY_TXT}>security.txt</a>
+          <a href={SOCIAL.mailto}>Email</a>
         </nav>
-        <SocialLinks className="footer-bar__social" />
-        <p className="footer-bar__fine">
-          {view === 'home' ? null : (
-            <RouteLink to="home" className="back-link">
-              <ArrowLeft size={14} />
-              Back to the pitch
-            </RouteLink>
-          )}
-          <span>Inspiration taken from getcoleman.com</span>
+        <SocialLinks />
+        <p className="foot__fine">
+          <span>
+            &copy; {new Date().getFullYear()} {SITE.legalName}
+          </span>
+          <span>
+            Event photos &copy; their owners (Riot Games, ESL FACEIT Group, BLAST and others),
+            credited on every still.
+          </span>
         </p>
       </div>
     </footer>

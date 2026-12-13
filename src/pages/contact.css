@@ -1,59 +1,118 @@
-/* ==========================================================================
-   Book — direct email + a mailto composer (nothing is sent from the page)
-   ========================================================================== */
+.book {
+  padding-bottom: clamp(72px, 9vw, 140px);
+}
+
+.book__head {
+  padding-bottom: clamp(36px, 4.4vw, 64px);
+}
 
 .book__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(32px, 6vw, 96px);
-  padding-top: clamp(16px, 2vw, 28px);
-  border-top: 1px solid var(--line-2);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(40px, 6vw, 110px);
+  align-items: start;
 }
 
-.book__direct,
-.book__form {
+.book__direct {
   display: grid;
-  align-content: start;
-  gap: 18px;
-  padding-top: 26px;
+  gap: 22px;
 }
 
 .book__email {
-  font-size: clamp(30px, 4.6vw, 64px);
+  font-size: clamp(34px, 4.4vw, 68px);
   font-weight: 800;
   font-stretch: 78%;
   line-height: 1;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 
 .book__email a {
-  text-decoration: none;
-  background: linear-gradient(var(--tally) 0 0) left bottom / 100% 3px no-repeat;
-  padding-bottom: 4px;
-  transition: color 0.2s;
+  text-decoration: underline;
+  text-decoration-color: var(--live);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.12em;
 }
 
 .book__email a:hover {
-  color: var(--tally-ink);
+  color: var(--live-ink);
 }
 
-.book__copy {
-  display: flex;
+.book__facts {
+  display: grid;
+  margin-top: 10px;
+  border-top: 1px solid var(--line-2);
 }
 
-.book__direct .facts {
-  margin-top: 8px;
+.book__facts div {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 16px;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.book__facts dt {
+  color: var(--fg-3);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  line-height: 1.9;
+  text-transform: uppercase;
+}
+
+.book__facts dd {
+  color: var(--fg);
 }
 
 .book__social {
-  margin-top: 6px;
+  margin-top: 4px;
+}
+
+/* The form is a call sheet: paper, mono labels, a red rule. */
+.callsheet {
+  display: grid;
+  gap: 18px;
+  padding: clamp(22px, 3vw, 40px);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 30px 90px rgb(0 0 0 / 0.5);
+}
+
+.callsheet ::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.callsheet__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding-bottom: 14px;
+  border-bottom: 3px solid var(--ink);
+}
+
+.callsheet__head h2 {
+  font-size: clamp(30px, 3vw, 44px);
+  font-weight: 800;
+  font-stretch: 74%;
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
+
+.callsheet__head span {
+  color: var(--ink-3);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .field {
   display: grid;
-  gap: 8px;
-  min-width: 0;
+  gap: 7px;
 }
 
 .field-row {
@@ -63,35 +122,40 @@
 }
 
 .field label {
+  color: var(--ink-2);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 11.5px;
+  font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--fg-3);
 }
 
 .field input,
 .field select,
 .field textarea {
   width: 100%;
-  min-height: 50px;
-  padding: 12px 14px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
-  background: var(--bg-1);
-  color: var(--fg);
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid rgb(0 0 0 / 0.22);
+  border-radius: 0;
+  background: #f8f6f1;
+  color: var(--ink);
   font-size: 16px;
-  line-height: 1.4;
   transition:
-    border-color 0.2s,
-    box-shadow 0.2s;
+    border-color 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
+}
+
+.field textarea {
+  min-height: 116px;
+  resize: vertical;
 }
 
 .field select {
   appearance: none;
   background-image:
-    linear-gradient(45deg, transparent 50%, var(--fg-2) 50%),
-    linear-gradient(135deg, var(--fg-2) 50%, transparent 50%);
+    linear-gradient(45deg, transparent 50%, var(--ink) 50%),
+    linear-gradient(135deg, var(--ink) 50%, transparent 50%);
   background-position:
     calc(100% - 20px) 50%,
     calc(100% - 15px) 50%;
@@ -100,53 +164,50 @@
   padding-right: 40px;
 }
 
-.field textarea {
-  resize: vertical;
-  min-height: 120px;
-}
-
 .field ::placeholder {
-  color: var(--fg-3);
-  opacity: 0.8;
+  color: #8d887e;
 }
 
-.field input:hover,
-.field select:hover,
-.field textarea:hover {
-  border-color: var(--line-3);
-}
-
-.field input:focus-visible,
-.field select:focus-visible,
-.field textarea:focus-visible {
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
   outline: none;
-  border-color: var(--fg);
-  box-shadow: 0 0 0 3px rgb(255 59 48 / 0.35);
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgb(184 25 15 / 0.25);
 }
 
-.book__form .btn--lg {
+.callsheet__foot {
+  display: grid;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+.callsheet__foot .btn {
   justify-self: start;
-  margin-top: 6px;
 }
 
 .book__hint {
-  max-width: 48ch;
+  color: var(--ink-3);
   font-size: 13.5px;
-  color: var(--fg-3);
 }
 
 @media (max-width: 900px) {
   .book__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 520px) {
   .field-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .book__form .btn--lg {
+  .book__facts div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .callsheet__foot .btn {
     justify-self: stretch;
   }
 }

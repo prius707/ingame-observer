@@ -19,7 +19,6 @@ import {
   type View,
 } from './paths'
 import { NavContext, type GoFn } from './nav'
-import { SLIDER_STORAGE_KEY } from './sliderPos'
 import { SiteHeader } from './components/SiteHeader'
 import { SiteFooter } from './components/SiteFooter'
 import { HomePage } from './pages/HomePage'
@@ -200,7 +199,7 @@ function App() {
       page = <ContactPage />
       break
     case 'privacy':
-      page = <PrivacyNotice storageKey={SLIDER_STORAGE_KEY} />
+      page = <PrivacyNotice />
       break
     default:
       page = <NotFoundPage />
