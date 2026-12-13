@@ -15,14 +15,26 @@ import {
 const SITE = 'https://ingame.observer'
 
 /**
- * Redesign preview builds (see docs/redesign-preview.md) set VITE_PREVIEW_HOST,
- * e.g. redesign.ingame.observer: every page gets noindex, robots.txt disallows
- * all, CNAME points at the preview host, and no sitemap ships. Canonicals keep
+ * Redesign preview builds (see docs/redesign-preview.md) are either served from
+ * a custom host (VITE_PREVIEW_HOST, e.g. redesign.ingame.observer, which also
+ * writes CNAME) or from a GitHub Pages project URL under a sub-path
+ * (VITE_PREVIEW=1 plus VITE_BASE=/redesign/). Either way every page gets
+ * noindex, robots.txt disallows all, and no sitemap ships. Canonicals keep
  * pointing at the live site.
  */
 const PREVIEW_HOST = (process.env.VITE_PREVIEW_HOST ?? '').trim()
 if (PREVIEW_HOST && !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(PREVIEW_HOST)) {
   throw new Error(`VITE_PREVIEW_HOST is not a hostname: ${PREVIEW_HOST}`)
+}
+const PREVIEW = Boolean(PREVIEW_HOST) || process.env.VITE_PREVIEW === '1'
+
+/** Deploy base. The live site is always served from the domain root. */
+const BASE = (process.env.VITE_BASE ?? '/').trim() || '/'
+if (!/^\/(?:[a-z0-9-]+\/)*$/i.test(BASE)) {
+  throw new Error(`VITE_BASE must look like /path/ (got ${BASE})`)
+}
+if (BASE !== '/' && !PREVIEW) {
+  throw new Error('VITE_BASE is only for preview builds; the live site lives at /')
 }
 
 type RouteMeta = {
@@ -168,7 +180,7 @@ function spaStaticPages(): Plugin {
     name: 'spa-static-pages',
     transformIndexHtml(html) {
       let out = html
-      if (PREVIEW_HOST && !/name="robots"/.test(out)) {
+      if (PREVIEW && !/name="robots"/.test(out)) {
         out = out.replace(
           '</head>',
           '    <meta name="robots" content="noindex, nofollow" />\n  </head>',
@@ -229,8 +241,9 @@ function spaStaticPages(): Plugin {
         )
       }
 
-      if (PREVIEW_HOST) {
-        fs.writeFileSync(path.join(dist, 'CNAME'), `${PREVIEW_HOST}\n`)
+      if (PREVIEW) {
+        if (PREVIEW_HOST) fs.writeFileSync(path.join(dist, 'CNAME'), `${PREVIEW_HOST}\n`)
+        else fs.rmSync(path.join(dist, 'CNAME'), { force: true })
         fs.writeFileSync(path.join(dist, '.nojekyll'), '')
         fs.writeFileSync(path.join(dist, 'robots.txt'), 'User-agent: *\nDisallow: /\n')
         fs.rmSync(path.join(dist, 'sitemap.xml'), { force: true })
@@ -262,15 +275,15 @@ function preloadPrimaryFont(): Plugin {
         if (!font || html.includes(font)) return html
         return html.replace(
           '</head>',
-          `    <link rel="preload" href="/${font}" as="font" type="font/woff2" crossorigin />\n  </head>`,
+          `    <link rel="preload" href="${BASE}${font}" as="font" type="font/woff2" crossorigin />\n  </head>`,
         )
       },
     },
   }
 }
 
-/** Custom domain: https://ingame.observer/ */
+/** Custom domain: https://ingame.observer/ (previews may set a sub-path base). */
 export default defineConfig({
-  base: '/',
+  base: BASE,
   plugins: [react(), spaStaticPages(), preloadPrimaryFont()],
 })

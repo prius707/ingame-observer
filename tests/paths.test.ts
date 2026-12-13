@@ -9,6 +9,7 @@ import {
   httpsUrl,
   normalizePath,
   pathForView,
+  stripBase,
   usesClipHash,
   viewFromHash,
   viewFromLocation,
@@ -80,4 +81,22 @@ test('canonicalForView and clip helpers build expected URLs', () => {
   assert.equal(clipPath('abc'), '/clips/abc')
   assert.equal(usesClipHash({ hash: '#clips/abc' } as Location), true)
   assert.equal(usesClipHash({ hash: '#events' } as Location), false)
+})
+
+test('sub-path previews: base is stripped for routing and added to links', () => {
+  // Live build: base '' (domain root) leaves paths alone.
+  assert.equal(stripBase('/events', ''), '/events')
+  // GitHub Pages project preview at /redesign/.
+  assert.equal(stripBase('/redesign', '/redesign'), '/')
+  assert.equal(stripBase('/redesign/', '/redesign'), '/')
+  assert.equal(stripBase('/redesign/events', '/redesign'), '/events')
+  assert.equal(stripBase('/redesign/clips/abc', '/redesign'), '/clips/abc')
+  assert.equal(stripBase('/redesigned/events', '/redesign'), '/redesigned/events')
+  assert.equal(viewFromPath(stripBase('/redesign/cv', '/redesign')), 'cv')
+  assert.equal(viewFromPath(stripBase('/redesign/', '/redesign')), 'home')
+  assert.equal(pathForView('home', '/redesign'), '/redesign/')
+  assert.equal(pathForView('events', '/redesign'), '/redesign/events')
+  assert.equal(clipPath('a b', '/redesign'), '/redesign/clips/a%20b')
+  // Canonicals always name the live site, never the preview path.
+  assert.equal(canonicalForView('events'), 'https://ingame.observer/events')
 })

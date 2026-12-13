@@ -1,5 +1,6 @@
 import { CONTROLLER_EMAIL, SOCIAL } from '../data'
 import { SECURITY_TXT } from '../contact.ts'
+import { assetPath } from '../paths'
 import './privacy.css'
 
 const UPDATED = '13 December 2026'
@@ -248,7 +249,7 @@ export function PrivacyNotice() {
             sketchy?{' '}
             <a href={SOCIAL.mailto}>{CONTROLLER_EMAIL}</a>
             {' · '}
-            <a href={SECURITY_TXT}>security.txt</a>
+            <a href={assetPath(SECURITY_TXT)}>security.txt</a>
           </p>
 
           <p className="privacy__updated">Last updated: {UPDATED}</p>

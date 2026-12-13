@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { PAGE_LINKS, SITE, SOCIAL } from '../data'
 import type { View } from '../paths'
 import type { PageView } from '../nav'
-import { PREVIEW_HOST } from '../env'
+import { IS_PREVIEW } from '../env'
 import { RouteLink } from './RouteLink'
 import { ObsMark } from './Icons'
 import { SocialLinks } from './SocialLinks'
@@ -95,7 +95,7 @@ export function SiteHeader({ view }: { view: View }) {
           <span className="brand__word">prius</span>
           <span className="sr-only"> — home</span>
         </RouteLink>
-        {PREVIEW_HOST ? (
+        {IS_PREVIEW ? (
           <a
             className="preview-pill"
             href="https://ingame.observer/"

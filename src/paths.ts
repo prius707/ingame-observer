@@ -1,4 +1,7 @@
-/** Vite base URL — `/` on the custom domain (and locally). */
+/**
+ * Vite base URL: `/` on the custom domain (and locally), a sub-path such as
+ * `/redesign/` when a preview is served from a GitHub Pages project URL.
+ */
 const base = import.meta.env?.BASE_URL ?? '/'
 
 function isSafeRelativeAsset(path: string) {
@@ -57,7 +60,19 @@ export function httpsUrl(url: string): string | null {
 
 export const SITE_ORIGIN = 'https://ingame.observer' as const
 export const SITE_BASE_PATH = base.replace(/\/$/, '') || ''
-export const SITE_URL = `${SITE_ORIGIN}${SITE_BASE_PATH}` as const
+/** Public URLs (canonicals, OG) always name the live site, wherever this build is served. */
+export const SITE_URL = SITE_ORIGIN
+
+/**
+ * Drop the deploy base so routing sees app paths ('/events') whether the
+ * build lives at the domain root or under '/redesign/'.
+ */
+export function stripBase(pathname: string, basePath: string = SITE_BASE_PATH): string {
+  if (!basePath) return pathname
+  if (pathname === basePath) return '/'
+  if (pathname.startsWith(`${basePath}/`)) return pathname.slice(basePath.length)
+  return pathname
+}
 
 export type View =
   | 'home'
@@ -101,12 +116,16 @@ export function viewFromPath(pathname: string): View {
 
 /** Hash wins so #events / #clips/slug keep working. Paths are the shareable URLs. */
 export function viewFromLocation(loc = window.location): View {
-  return viewFromHash(loc.hash) ?? viewFromPath(loc.pathname)
+  return viewFromHash(loc.hash) ?? viewFromPath(stripBase(loc.pathname))
 }
 
-export function pathForView(view: Exclude<View, 'notfound'>): string {
-  if (view === 'home') return '/'
-  return `/${view}`
+/** Browser path for a view, including the deploy base ('/redesign/events'). */
+export function pathForView(
+  view: Exclude<View, 'notfound'>,
+  basePath: string = SITE_BASE_PATH,
+): string {
+  if (view === 'home') return `${basePath}/`
+  return `${basePath}/${view}`
 }
 
 export function canonicalForView(view: View, clipSlug?: string | null): string {
@@ -114,7 +133,7 @@ export function canonicalForView(view: View, clipSlug?: string | null): string {
     return `${SITE_URL}/clips/${encodeURIComponent(clipSlug)}`
   }
   if (view === 'notfound') return `${SITE_URL}/`
-  const path = pathForView(view)
+  const path = pathForView(view, '')
   return path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`
 }
 
@@ -122,6 +141,6 @@ export function usesClipHash(loc = window.location): boolean {
   return loc.hash === '#clips' || loc.hash.startsWith('#clips/')
 }
 
-export function clipPath(slug: string): string {
-  return `/clips/${encodeURIComponent(slug)}`
+export function clipPath(slug: string, basePath: string = SITE_BASE_PATH): string {
+  return `${basePath}/clips/${encodeURIComponent(slug)}`
 }

@@ -9,7 +9,7 @@ import {
   clipSrc,
   parseClipSlugFromLocation,
 } from '../clips'
-import { clipPath, usesClipHash } from '../paths'
+import { clipPath, pathForView, usesClipHash } from '../paths'
 import { QuoteText } from '../components/QuoteText'
 import { ArrowLeft, ArrowRight, ArrowUpRight, PlayIcon, ShuffleIcon } from '../components/Icons'
 import './clips.css'
@@ -88,9 +88,10 @@ export function ClipsPage({
       }
       return
     }
+    const clipsRoot = pathForView('clips')
     if (
-      window.location.pathname === '/clips' ||
-      window.location.pathname === '/clips/' ||
+      window.location.pathname === clipsRoot ||
+      window.location.pathname === `${clipsRoot}/` ||
       !known
     ) {
       history.replaceState(null, '', clipPath(slug))

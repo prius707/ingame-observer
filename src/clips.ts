@@ -1,4 +1,4 @@
-import { assetPath } from './paths.ts'
+import { assetPath, stripBase } from './paths.ts'
 import { CLIPS, type Clip } from './clipsData.ts'
 
 export { CLIPS, type Clip }
@@ -42,7 +42,7 @@ export function parseClipSlugFromLocation(loc = window.location) {
     if (hash.startsWith('#clips/')) {
       raw = decodeSlug(hash.slice('#clips/'.length))
     } else {
-      const path = loc.pathname.replace(/\/+$/, '')
+      const path = stripBase(loc.pathname).replace(/\/+$/, '')
       const m = path.match(/^\/clips\/([^/]+)$/)
       if (m) raw = decodeSlug(m[1])
       else raw = new URLSearchParams(loc.search).get('clip')
