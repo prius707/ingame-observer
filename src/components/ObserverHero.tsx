@@ -5,7 +5,7 @@ import { RouteLink } from './RouteLink'
 import { ArrowRight, PlayIcon, StarIcon } from './Icons'
 
 /** Auto-director: cut to the next camera this often while the hero is on screen. */
-const CUT_MS = 7000
+const CUT_MS = 6500
 /** After this long without pointer input the frame goes back to drifting. */
 const IDLE_MS = 2400
 /** Fraction of the remaining distance covered per 60 Hz frame: the "operator" lag. */
@@ -269,15 +269,13 @@ export function ObserverHero({ reduceMotion }: { reduceMotion: boolean }) {
       <div className="hero__shade" aria-hidden="true" />
 
       <div className="hero__inner">
-        <p className="hero__emmy">
-          <StarIcon size={14} />
-          <span>
-            <b>Sports Emmy winner</b>
-            VALORANT Champions Seoul 2024 coverage
-          </span>
-        </p>
-
         <div className="hero__copy" ref={copyRef}>
+          <p className="hero__emmy">
+            <StarIcon size={14} />
+            <span>
+              <b>Sports Emmy winner</b> VALORANT Champions Seoul 2024 coverage
+            </span>
+          </p>
           <p className="k hero__k">
             <span className="tally tally--pulse" aria-hidden="true" />
             <span className="k__seg">prius</span>
@@ -286,11 +284,11 @@ export function ObserverHero({ reduceMotion }: { reduceMotion: boolean }) {
           </p>
           <h1 id="hero-title" className="hero__title display">
             <span className="sr-only">prius, VALORANT and Counter-Strike observer. </span>I
-            frame <span className="serif">the fight.</span>
+            frame <span className="accent">the fight.</span>
           </h1>
           <p className="lead hero__lead">
-            Casters call what I show. 15+ years in the observer chair for VALORANT and
-            Counter-Strike: four Majors, every VCT international since 2021, and
+            Casters call what I show. 15+ years observing VALORANT and{' '}
+            <span className="nowrap">Counter-Strike</span>: four Majors, every VCT international since 2021, and
             Emmy-winning Champions coverage.
           </p>
           <div className="hero__ctas">
@@ -330,6 +328,7 @@ export function ObserverHero({ reduceMotion }: { reduceMotion: boolean }) {
                   type="button"
                   className={`switcher__btn${i === cam ? ' is-pgm' : ''}`}
                   aria-pressed={i === cam}
+                  aria-label={`Camera ${i + 1}: ${s.name} ${s.year}`}
                   onClick={() => {
                     setWarm(true)
                     setCam(i)
@@ -337,7 +336,10 @@ export function ObserverHero({ reduceMotion }: { reduceMotion: boolean }) {
                   }}
                 >
                   <span className="switcher__lamp" aria-hidden="true" />
-                  <span className="switcher__cam">Cam {i + 1}</span>
+                  <span className="switcher__cam">
+                    <span className="switcher__camword">Cam </span>
+                    {i + 1}
+                  </span>
                   <span className="switcher__name">
                     {s.short} <span className="switcher__yr">{s.year}</span>
                   </span>

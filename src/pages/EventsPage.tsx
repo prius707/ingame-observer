@@ -140,10 +140,10 @@ export function EventsPage() {
           {stats.firstYear}&ndash;{stats.lastYear}
         </p>
         <h1 className="page-title display">
-          {stats.total} events <span className="serif">and counting.</span>
+          {stats.total} events <span className="accent">and counting.</span>
         </h1>
         <p className="lead">
-          VALORANT and Counter-Strike, LAN and online, from ESEA finals to Champions. Organiser
+          VALORANT and <span className="nowrap">Counter-Strike</span>, LAN and online, from ESEA finals to Champions. Organiser
           stills where one exists: open any photo for the full shot and its credit.
         </p>
         <dl className="events__stats">
@@ -152,7 +152,7 @@ export function EventsPage() {
             <dd>{stats.valorant}</dd>
           </div>
           <div>
-            <dt>Counter-Strike</dt>
+            <dt><span className="nowrap">Counter-Strike</span></dt>
             <dd>{stats.cs}</dd>
           </div>
           <div>
@@ -290,7 +290,7 @@ export function EventsPage() {
             <a href={AMERICAS_FLICKR_OWNER_URL} target="_blank" rel="noopener noreferrer">
               {AMERICAS_FLICKR_CREDIT}
             </a>
-            . Counter-Strike and other events use organiser albums where there is one; each
+            . <span className="nowrap">Counter-Strike</span> and other events use organiser albums where there is one; each
             photo carries its own credit. Files are hosted here; links go to the originals.
           </p>
           <p>{FLICKR_NOTE}</p>

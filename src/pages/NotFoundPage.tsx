@@ -2,7 +2,6 @@ import { CLIPS } from '../clips'
 import { assetPath, clipPath } from '../paths'
 import { RouteLink } from '../components/RouteLink'
 import { ArrowRight } from '../components/Icons'
-import { QuoteText } from '../components/QuoteText'
 import './notfound.css'
 
 const S1MPLE = CLIPS.find((c) => c.file === 's1mple-1v2')
@@ -18,7 +17,7 @@ export function NotFoundPage() {
           No signal
         </p>
         <h1 className="page-title display">
-          Missed <span className="serif">the play.</span>
+          Missed <span className="accent">the play.</span>
         </h1>
         <p className="lead">
           This URL isn&rsquo;t on the broadcast. Even the camera misses one now and then. Ask
@@ -64,10 +63,10 @@ export function NotFoundPage() {
         </div>
         {S1MPLE ? (
           <figcaption>
-            <blockquote className="serif">
+            <blockquote className="nf__quote">
               <p>
                 &ldquo;
-                <QuoteText text={S1MPLE.quote} />
+                {S1MPLE.quote}
                 &rdquo;
               </p>
             </blockquote>

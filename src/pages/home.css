@@ -109,8 +109,8 @@
   gap: 6px;
   padding: 4px 7px;
   font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
+  font-size: 11.5px;
+  letter-spacing: 0.09em;
   line-height: 1;
   text-transform: uppercase;
   color: #fff;
@@ -160,7 +160,7 @@
   background: var(--live);
   color: #fff;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .hero__tc {
@@ -172,7 +172,7 @@
   background: rgb(0 0 0 / 0.6);
   color: #fff;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.05em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -248,15 +248,11 @@
 }
 
 .hero__emmy {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: start;
-  justify-self: end;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  max-width: 300px;
-  padding: 12px 16px 13px 14px;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px 9px 12px;
   border: 1px solid rgb(232 196 109 / 0.5);
   background: rgb(9 9 10 / 0.55);
   -webkit-backdrop-filter: blur(10px);
@@ -266,18 +262,11 @@
   line-height: 1.35;
 }
 
-.hero__emmy .icon {
-  margin-top: 1px;
-}
-
 .hero__emmy b {
-  display: block;
-  margin-bottom: 3px;
+  margin-right: 6px;
   color: var(--gold-ink);
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
@@ -303,9 +292,8 @@
   line-height: 0.82;
 }
 
-.hero__title .serif {
-  font-size: 1.04em;
-  letter-spacing: -0.02em;
+.hero__title .accent {
+  letter-spacing: -0.035em;
 }
 
 .hero__lead {
@@ -349,8 +337,8 @@
 
 .switcher__title {
   font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--fg-3);
 }
@@ -365,8 +353,8 @@
   background: transparent;
   color: var(--fg-3);
   font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
+  font-size: 11.5px;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
 }
 
@@ -444,8 +432,8 @@
 
 .switcher__cam {
   font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--fg-3);
 }
@@ -586,17 +574,9 @@
   }
 
   .hero__emmy {
-    grid-column: 1;
-    grid-row: auto;
-    justify-self: start;
-    max-width: none;
-    padding: 9px 12px;
+    align-items: flex-start;
+    padding: 8px 12px;
     font-size: 13px;
-  }
-
-  .hero__emmy b {
-    display: inline;
-    margin-right: 6px;
   }
 
   .hero__copy {
@@ -629,7 +609,12 @@
 
   .switcher__list {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
+  .switcher__camword {
+    display: none;
   }
 
   .switcher__btn {
@@ -718,8 +703,8 @@
 .stat__k {
   margin-top: 10px;
   font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.14em;
+  font-size: 13px;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
 }
 
@@ -767,7 +752,7 @@
   color: var(--fg-2);
   font-family: var(--mono);
   font-size: 13px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
 }
 
 .season__y i {
@@ -802,8 +787,8 @@
   gap: 4px;
   padding: 4px 6px;
   font-family: var(--mono);
-  font-size: 9.5px;
-  letter-spacing: 0.12em;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
   line-height: 1;
   text-transform: uppercase;
 }
@@ -917,7 +902,7 @@
   font-size: clamp(56px, 7.4vw, 132px);
 }
 
-.emmy__t .serif {
+.emmy__t .accent {
   color: var(--gold-ink);
 }
 
@@ -954,8 +939,8 @@
   gap: 6px;
   color: var(--fg-3);
   font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -1030,8 +1015,8 @@
   background: var(--gold);
   color: #1a1407;
   font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
+  font-size: 12px;
+  letter-spacing: 0.09em;
   line-height: 1;
   text-transform: uppercase;
 }
@@ -1097,7 +1082,7 @@
   color: #b8190f;
   font-family: var(--mono);
   font-size: 13px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.07em;
 }
 
 .job__t {
@@ -1247,26 +1232,29 @@
 .review__title {
   color: var(--fg-3);
   font-family: var(--mono);
-  font-size: 11.5px;
-  letter-spacing: 0.12em;
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .review__q {
   flex: 1;
-  font-size: clamp(27px, 2.4vw, 40px);
-  line-height: 1.1;
+  font-size: clamp(23px, 2vw, 32px);
+  font-weight: 600;
+  font-stretch: 88%;
+  line-height: 1.16;
+  letter-spacing: -0.012em;
   text-wrap: pretty;
 }
 
 .review--short .review__q {
-  font-size: clamp(40px, 4.6vw, 76px);
-  line-height: 1;
+  font-size: clamp(36px, 4vw, 64px);
+  line-height: 1.02;
 }
 
 .review--xl .review__q {
-  font-size: clamp(34px, 3.5vw, 58px);
-  line-height: 1.04;
+  font-size: clamp(30px, 3vw, 48px);
+  line-height: 1.08;
 }
 
 .review--shout .review__q {
@@ -1388,8 +1376,8 @@
   margin: 0.7em 0 0 10px;
   color: var(--live-ink);
   font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
 }

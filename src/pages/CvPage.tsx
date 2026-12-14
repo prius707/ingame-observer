@@ -10,8 +10,8 @@ import {
   vctInternationals,
 } from '../eventInsights'
 import { RouteLink } from '../components/RouteLink'
+import { keepTerms } from '../components/NoWrap'
 import { ArrowRight, ObsMark, StarIcon } from '../components/Icons'
-import { QuoteText } from '../components/QuoteText'
 import './cv.css'
 
 /** The CV reads as a sheet of paper on screen and prints as one. */
@@ -54,7 +54,7 @@ export function CvPage() {
                 prius
               </p>
               <h1 className="sheet__name display">{SITE.legalName}</h1>
-              <p className="sheet__role">{SITE.taglineRole}</p>
+              <p className="sheet__role">{keepTerms(SITE.taglineRole)}</p>
             </div>
             <dl className="sheet__contact">
               <div>
@@ -96,9 +96,9 @@ export function CvPage() {
             </h2>
             <div>
               <p className="sheet__lede">
-                In-game observer for VALORANT and Counter-Strike broadcasts: the camera inside
-                the game. 15+ years in the chair, from online cups and league nights to{' '}
-                {majors} Counter-Strike Majors and all {intl} VCT internationals since 2021.
+                In-game observer for VALORANT and <span className="nowrap">Counter-Strike</span> broadcasts: the camera
+                inside the game. 15+ years observing, from online cups and league nights to{' '}
+                {majors} <span className="nowrap">Counter-Strike</span> Majors and all {intl} VCT internationals since 2021.
                 Part of the Sports Emmy-winning VALORANT Champions Seoul 2024 coverage.
               </p>
               <ul className="sheet__facts">
@@ -131,9 +131,9 @@ export function CvPage() {
                 <b>Freelance observer</b>
                 <span>{freelance?.lines[0]}</span>
               </p>
-              <p>{freelance?.lines[1]}.</p>
+              <p>{keepTerms(freelance?.lines[1] ?? '')}.</p>
               <ul className="sheet__bullets">
-                {stages?.lines.map((line) => <li key={line}>{line}</li>)}
+                {stages?.lines.map((line) => <li key={line}>{keepTerms(line)}</li>)}
                 <li>Consulting for Riot Games on observing (current).</li>
                 <li>
                   Credited in VALORANT patch {TOOLKIT_CREDIT.patch} notes for the observer
@@ -225,9 +225,9 @@ export function CvPage() {
                 return (
                   <li key={q.text.slice(0, 32)}>
                     <blockquote>
-                      <p className="serif">
+                      <p>
                         &ldquo;
-                        <QuoteText text={q.text} />
+                        {q.text}
                         &rdquo;
                       </p>
                       <footer>

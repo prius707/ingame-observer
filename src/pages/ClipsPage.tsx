@@ -10,7 +10,6 @@ import {
   parseClipSlugFromLocation,
 } from '../clips'
 import { clipPath, pathForView, usesClipHash } from '../paths'
-import { QuoteText } from '../components/QuoteText'
 import { ArrowLeft, ArrowRight, ArrowUpRight, PlayIcon, ShuffleIcon } from '../components/Icons'
 import './clips.css'
 
@@ -173,11 +172,11 @@ export function ClipsPage({
           {total} from the co-stream
         </p>
         <h1 className="page-title display">
-          The co-stream <span className="serif">has notes.</span>
+          The co-stream <span className="accent">has notes.</span>
         </h1>
         <p className="lead">
           Casters and co-streamers, live, on the camera work. Roasts, a few compliments, one
-          s1mple clutch I&rsquo;ll never hear the end of. It comes with the chair.
+          s1mple clutch I&rsquo;ll never hear the end of. It comes with the job.
         </p>
       </header>
 
@@ -230,10 +229,10 @@ export function ClipsPage({
             {clip.title}
           </h2>
           {clipQuoteRepeatsTitle(clip) ? null : (
-            <blockquote className="now__quote serif">
+            <blockquote className="now__quote">
               <p>
                 &ldquo;
-                <QuoteText text={clip.quote} />
+                {clip.quote}
                 &rdquo;
               </p>
             </blockquote>

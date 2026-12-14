@@ -91,9 +91,9 @@
 .sheet__h {
   color: var(--ink-3);
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.09em;
   line-height: 1.6;
   text-transform: uppercase;
 }
@@ -308,8 +308,10 @@
 }
 
 .sheet__quotes p {
-  font-size: 23px;
-  line-height: 1.15;
+  font-size: 19px;
+  font-weight: 600;
+  font-stretch: 92%;
+  line-height: 1.25;
 }
 
 .sheet__quotes footer {
@@ -397,7 +399,7 @@
   }
 
   .sheet__quotes p {
-    font-size: 15px;
+    font-size: 13px;
   }
 
   .sheet__facts li {

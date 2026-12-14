@@ -20,8 +20,8 @@ import { PhotoLightbox } from '../components/PhotoLightbox'
 import { FlagMark, GameTag } from '../components/EventBits'
 import { RouteLink } from '../components/RouteLink'
 import { ArrowRight, PlayIcon, StarIcon } from '../components/Icons'
-import { QuoteText } from '../components/QuoteText'
 import { useReveal } from '../useReveal'
+import { keepTerms } from '../components/NoWrap'
 
 type Box = { items: PlacedEvent[]; index: number } | null
 type OpenFn = (items: PlacedEvent[], index: number) => void
@@ -131,7 +131,7 @@ function Stats() {
       k: 'Events on the list',
       d: `${stats.firstYear}–${stats.lastYear}. LANs, leagues, online cups.`,
     },
-    { n: '15+', k: 'Years in the chair', d: 'Freelance since 2010. Los Angeles based.' },
+    { n: '15+', k: 'Years observing', d: 'Freelance since 2010. Los Angeles based.' },
   ]
   return (
     <section className="stats" aria-label="At a glance">
@@ -142,7 +142,7 @@ function Stats() {
               {item.n}
               {item.of ? <span className="stat__of">{item.of}</span> : null}
             </p>
-            <p className="stat__k">{item.k}</p>
+            <p className="stat__k">{keepTerms(item.k)}</p>
             <p className="stat__d">{item.d}</p>
           </li>
         ))}
@@ -171,14 +171,13 @@ function Internationals({ onOpen }: { onOpen: OpenFn }) {
           </p>
           <h2 id="intl-title" className="shead__t display">
             Every VCT international.{' '}
-            <span className="serif">
+            <span className="accent">
               {all.length} for {all.length}.
             </span>
           </h2>
           <p className="lead">
-            Since the first international Masters, Reykjavík 2021, I&rsquo;ve been in the
-            observer chair for every Masters, LOCK//IN and Champions. Hover a stage to put
-            it on air.
+            Since the first international Masters, Reykjavík 2021, I&rsquo;ve observed every
+            Masters, LOCK//IN and Champions. Hover a stage to put it on air.
           </p>
         </header>
 
@@ -243,12 +242,12 @@ function Emmy({ onOpen }: { onOpen: OpenFn }) {
             Recognition
           </p>
           <h2 id="emmy-title" className="emmy__t display">
-            Sports <span className="serif">Emmy</span> winner.
+            Sports <span className="accent">Emmy</span> winner.
           </h2>
           <p className="lead">
             Outstanding Esports Championship Coverage for VALORANT Champions Seoul 2024,
             awarded in {lead?.event.emmyAwardYear ?? 2025}. {spell(nominated.length)} more
-            nominations across VALORANT and Counter-Strike.
+            nominations across VALORANT and <span className="nowrap">Counter-Strike</span>.
           </p>
           <ol className="emmy__list">
             {all.map((p, i) => (
@@ -332,7 +331,7 @@ function Job() {
             The job
           </p>
           <h2 id="job-title" className="shead__t display">
-            Casters call <span className="serif">what I show.</span>
+            Casters call <span className="accent">what I show.</span>
           </h2>
           <p className="lead">
             The observer is the camera inside the game: who you&rsquo;re watching, when the
@@ -368,10 +367,10 @@ function CounterStrike({ onOpen }: { onOpen: OpenFn }) {
             Counter-Strike
           </p>
           <h2 id="cs-title" className="shead__t display">
-            {spell(majors.length)} Majors <span className="serif">deep.</span>
+            {spell(majors.length)} Majors <span className="accent">deep.</span>
           </h2>
           <p className="lead">
-            Before VALORANT, years of Counter-Strike: ELEAGUE, ESL One, IEM, BLAST, and the
+            Before VALORANT, years of <span className="nowrap">Counter-Strike</span>: ELEAGUE, ESL One, IEM, BLAST, and the
             Majors in {majors.map((p) => majorCity(p.event.name)).join(', ').replace(/, ([^,]*)$/, ' and $1')}.
           </p>
         </header>
@@ -470,10 +469,10 @@ function ReviewCard({ clip, size, i }: { clip: Clip; size: string; i: number }) 
           </span>
           <span className="review__title">{clip.title}</span>
         </span>
-        <blockquote className="review__q serif">
+        <blockquote className="review__q">
           <p>
             &ldquo;
-            <QuoteText text={clip.quote} />
+            {clip.quote}
             &rdquo;
           </p>
         </blockquote>
@@ -500,7 +499,7 @@ function Reviews() {
             On stream
           </p>
           <h2 id="reviews-title" className="shead__t display">
-            Reviews are <span className="serif">mixed.</span>
+            Reviews are <span className="accent">mixed.</span>
           </h2>
           <p className="lead">
             VALORANT&rsquo;s biggest co-streamers have opinions about the camera, and they
@@ -530,7 +529,7 @@ function Partners() {
         <p className="k" data-reveal>
           <span className="k__seg">06</span>
           <span className="k__rule" aria-hidden="true" />
-          <span id="partners-title">In the chair for</span>
+          <span id="partners-title">Observed for</span>
         </p>
         <ul className="partners__list" data-reveal>
           {PARTNERS.map((p) => (

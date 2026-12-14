@@ -2,6 +2,7 @@ import { SITE, SOCIAL } from '../data'
 import type { View } from '../paths'
 import { RouteLink } from './RouteLink'
 import { SocialLinks } from './SocialLinks'
+import { keepTerms } from './NoWrap'
 import { ArrowRight, ObsMark } from './Icons'
 
 /** The booking call-to-action closes every page except the booking page itself. */
@@ -16,7 +17,7 @@ function FooterCta() {
           <span className="k__more">{SITE.availability}</span>
         </p>
         <h2 id="cta-title" className="cta__t display">
-          Chair&rsquo;s <span className="serif">open.</span>
+          Let&rsquo;s go <span className="accent">live.</span>
         </h2>
         <div className="cta__row">
           <div>
@@ -56,7 +57,7 @@ export function SiteFooter({ view }: { view: View }) {
             <span className="sr-only"> — home</span>
           </RouteLink>
           <p>
-            {SITE.legalName}. {SITE.taglineRole}. {SOCIAL.location}.
+            {SITE.legalName}. {keepTerms(SITE.taglineRole)}. {SOCIAL.location}.
           </p>
         </div>
         <nav className="foot__nav" aria-label="Footer">

@@ -48,7 +48,7 @@ export function ContactPage() {
           <span className="k__more">{SITE.availability}</span>
         </p>
         <h1 className="page-title display">
-          Put me <span className="serif">in the chair.</span>
+          Put me on <span className="accent">your broadcast.</span>
         </h1>
         <p className="lead">
           {SITE.positioning} Send the event, the dates and the game, and we&rsquo;ll take it
@@ -88,7 +88,9 @@ export function ContactPage() {
             </div>
             <div>
               <dt>Games</dt>
-              <dd>VALORANT &middot; Counter-Strike</dd>
+              <dd>
+                VALORANT &middot; <span className="nowrap">Counter-Strike</span>
+              </dd>
             </div>
             <div>
               <dt>DMs</dt>

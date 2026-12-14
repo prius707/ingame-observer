@@ -67,7 +67,7 @@ export const CV_SECTIONS = [
   },
 ] as const
 
-/** Who has put prius in the chair (CV "Partners"), for the home page. */
+/** Who prius has observed for (CV "Partners"), for the home page. */
 export const PARTNERS = [
   { name: 'Riot Games', note: 'Consulting · current' },
   { name: 'ESL FACEIT Group', note: null },

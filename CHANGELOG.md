@@ -6,9 +6,9 @@ This repository deploys continuously to GitHub Pages from `main` (`.github/workf
 
 A ground-up redesign for people hiring an observer. The hard-sell slider and everything built around it are gone.
 
-- **Concept.** The observer is the camera inside the game. Stills sit in monochrome, and colour, the red tally and viewfinder corners mean "on air". Fonts are still self-hosted: Archivo (variable width) for display and text, Instrument Serif italic for accents and quotes, IBM Plex Mono for labels. Work Sans and Libre Caslon Text were removed.
+- **Concept.** The observer is the camera inside the game. Stills sit in monochrome, and colour, the red tally and viewfinder corners mean "on air". Fonts are still self-hosted: Archivo (variable width, upright and italic) for everything, with italic for emphasis inside headlines, and IBM Plex Mono for labels. Work Sans and Libre Caslon Text were removed. Instrument Serif was tried and dropped because it was hard to read.
 - **Home.**
-  - Hero: "I frame the fight." over a monochrome arena with a live camera frame that shows it in colour. The frame trails the pointer, drifts on its own when idle, and a four-camera switcher (Champions LA, Katowice Major, Americas final, ESL One Cologne) cuts between arenas, with an Auto toggle. Reduced motion holds the frame still and turns off auto cuts.
+  - Hero: "I frame the fight." over a monochrome arena with a live camera frame that shows it in colour. The frame trails the pointer, drifts on its own when idle, and a five-camera switcher cuts between recent finals: Champions Shanghai 2026, Paris 2025 and Seoul 2024, and the Katowice 2019 and Boston 2018 Majors, with an Auto toggle. Reduced motion holds the frame still and turns off auto cuts.
   - Below the hero:
     - At a glance: 18/18, 4 Majors, total events, 15+ years.
     - "Every VCT international. 18 for 18." A wall of every Masters, LOCK//IN and Champions since 2021, one column per year.
@@ -17,7 +17,7 @@ A ground-up redesign for people hiring an observer. The hard-sell slider and eve
     - "Four Majors deep." Counter-Strike stages.
     - "Reviews are mixed.": co-stream quotes linked to their clips.
     - Partners and the Riot patch 3.04 credit.
-- **Every page** ends with a "Chair's open." booking footer (except Book and Privacy).
+- **Every page** ends with a "Let's go live." booking footer (except Book and Privacy).
 - **Events.** "161 events and counting": a stat row, sticky filters (game, Internationals & Majors, Sports Emmy), a year index, monochrome photo tiles with the `<dialog>` lightbox, and a compact list for events without stills.
 - **Clips.** "The co-stream has notes." Player, now-playing panel with the quote, and playlist. The fake chat column is gone.
 - **CV.** A paper sheet on screen that prints as the same sheet: profile, experience, partners, recognition, and Internationals & Majors from the data.
@@ -29,7 +29,7 @@ A ground-up redesign for people hiring an observer. The hard-sell slider and eve
   - The mascot (`public/mascot/`).
   - The getcoleman.com credit line, along with the slider it credited.
 - **Data helpers** in `src/eventInsights.ts`: `vctSeasons`, `vctInternationals`, `vctInternationalParts`, `csMajors`, `CS_STAGES`, `placedWithPhotos`, `isHighlightEvent`. Hero stills are pinned in `src/heroScenes.ts`.
-- **New share card** (`public/og-image.jpg?v=4`) from `scripts/og-card.html`, matching the hero.
+- **New share card** (`public/og-image.jpg?v=5`) from `scripts/og-card.html`, matching the hero.
 - **Preview hosting.** Previews can run under a sub-path (`VITE_PREVIEW=1 VITE_BASE=/redesign/`), so the preview lives at https://prius707.github.io/redesign/ without a custom domain. Routing strips the base and canonicals keep naming the live site.
 - **Tests.** `tests/redesign.test.ts` pins 18 internationals (2021–2026, two stops and a Champions each), the four Majors, the hero stills against the event data, Emmy counts, thumbnails, quote-to-clip links and the booking mailto.
 
