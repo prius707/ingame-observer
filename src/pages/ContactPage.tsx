@@ -6,22 +6,51 @@ import { SocialLinks } from '../components/SocialLinks'
 import { ArrowRight, CheckIcon, CopyIcon } from '../components/Icons'
 import './contact.css'
 
+type Copyable = 'email' | 'discord'
+
+const COPIED_MESSAGE: Record<Copyable, string> = {
+  email: 'Email address copied',
+  discord: 'Discord username copied',
+}
+
+function CopyButton({
+  label,
+  done,
+  onCopy,
+}: {
+  label: string
+  done: boolean
+  onCopy: () => void
+}) {
+  return (
+    <button
+      type="button"
+      className={`copy-btn${done ? ' is-copied' : ''}`}
+      onClick={onCopy}
+      aria-label={label}
+      title={label}
+    >
+      {done ? <CheckIcon size={15} /> : <CopyIcon size={15} />}
+    </button>
+  )
+}
+
 export function ContactPage() {
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState<Copyable | null>(null)
   const id = useId()
 
   useEffect(() => {
     if (!copied) return
-    const t = window.setTimeout(() => setCopied(false), 2200)
+    const t = window.setTimeout(() => setCopied(null), 2200)
     return () => window.clearTimeout(t)
   }, [copied])
 
-  const copy = async () => {
+  const copy = async (what: Copyable, value: string) => {
     try {
-      await navigator.clipboard.writeText(SOCIAL.email)
-      setCopied(true)
+      await navigator.clipboard.writeText(value)
+      setCopied(what)
     } catch {
-      /* clipboard blocked — the address is right there to select */
+      /* clipboard blocked — the text is right there to select */
     }
   }
 
@@ -47,35 +76,55 @@ export function ContactPage() {
           <span className="k__rule k__more" aria-hidden="true" />
           <span className="k__more">{SITE.availability}</span>
         </p>
-        <h1 className="page-title display">
+        <h1 className="page-title display book__title">
           Put me on <span className="accent">your broadcast.</span>
         </h1>
-        <p className="lead">
-          {SITE.positioning} Send the event, the dates and the game, and we&rsquo;ll take it
-          from there.
+        <ul className="contact-line" aria-label="Contact">
+          <li>
+            <span className="contact-line__k">Email</span>
+            <a className="contact-line__v" href={SOCIAL.mailto} aria-label={BOOKING.aria}>
+              {SOCIAL.email}
+            </a>
+            <CopyButton
+              label="Copy email address"
+              done={copied === 'email'}
+              onCopy={() => void copy('email', SOCIAL.email)}
+            />
+          </li>
+          <li>
+            <span className="contact-line__k">Discord</span>
+            <span className="contact-line__v">{SOCIAL.discordName}</span>
+            <CopyButton
+              label="Copy Discord username"
+              done={copied === 'discord'}
+              onCopy={() => void copy('discord', SOCIAL.discordName)}
+            />
+          </li>
+          <li>
+            <span className="contact-line__k">X</span>
+            <a
+              className="contact-line__v"
+              href={SOCIAL.twitter}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              @priusOBS
+            </a>
+          </li>
+        </ul>
+        <p className="sr-only" role="status">
+          {copied ? COPIED_MESSAGE[copied] : ''}
         </p>
       </header>
 
       <div className="wrap book__grid">
         <section className="book__direct" aria-labelledby={`${id}-direct`}>
           <h2 id={`${id}-direct`} className="k">
-            <span className="k__seg">Email</span>
-            <span className="k__rule" aria-hidden="true" />
-            Fastest
+            <span className="k__seg">The basics</span>
           </h2>
-          <p className="book__email">
-            <a href={SOCIAL.mailto} aria-label={BOOKING.aria}>
-              {SOCIAL.email}
-            </a>
-          </p>
-          <p className="book__copy">
-            <button type="button" className="btn btn--sm" onClick={copy}>
-              {copied ? <CheckIcon size={15} /> : <CopyIcon size={15} />}
-              {copied ? 'Copied' : 'Copy address'}
-            </button>
-            <span className="sr-only" role="status">
-              {copied ? 'Email address copied' : ''}
-            </span>
+          <p className="book__note">
+            {SITE.positioning} Send the event, the dates and the game, and we&rsquo;ll take it
+            from there.
           </p>
           <dl className="book__facts">
             <div>
@@ -90,15 +139,6 @@ export function ContactPage() {
               <dt>Games</dt>
               <dd>
                 VALORANT &middot; <span className="nowrap">Counter-Strike</span>
-              </dd>
-            </div>
-            <div>
-              <dt>DMs</dt>
-              <dd>
-                <a href={SOCIAL.twitter} target="_blank" rel="noopener noreferrer">
-                  @priusOBS
-                </a>{' '}
-                on X
               </dd>
             </div>
           </dl>

@@ -870,6 +870,26 @@ code {
   text-decoration-color: #fff;
 }
 
+.cta__alt {
+  margin-top: 14px;
+  color: var(--fg-3);
+  font-size: 15px;
+}
+
+.cta__alt b {
+  color: var(--fg);
+  font-weight: 650;
+}
+
+.cta__alt a {
+  color: var(--fg);
+  text-decoration-color: rgb(244 241 234 / 0.45);
+}
+
+.cta__alt a:hover {
+  text-decoration-color: #fff;
+}
+
 .cta__actions {
   display: flex;
   flex-wrap: wrap;

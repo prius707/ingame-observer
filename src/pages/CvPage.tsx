@@ -68,6 +68,10 @@ export function CvPage() {
                 <dd>{SOCIAL.location}. Will travel.</dd>
               </div>
               <div>
+                <dt>Discord</dt>
+                <dd>{SOCIAL.discordName}</dd>
+              </div>
+              <div>
                 <dt>Web</dt>
                 <dd>
                   <a href="https://ingame.observer/">ingame.observer</a>

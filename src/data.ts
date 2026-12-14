@@ -27,6 +27,8 @@ export const SOCIAL = {
   location: 'Los Angeles, California',
   liquipedia: liquid,
   discord: DISCORD_INVITE,
+  /** Discord username for DMs (the invite above is a server link). */
+  discordName: 'prius',
 } as const
 
 export const PAGE_LINKS = [

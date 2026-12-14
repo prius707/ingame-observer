@@ -21,7 +21,7 @@ A ground-up redesign for people hiring an observer. The hard-sell slider and eve
 - **Events.** "161 events and counting": a stat row, sticky filters (game, Internationals & Majors, Sports Emmy), a year index, monochrome photo tiles with the `<dialog>` lightbox, and a compact list for events without stills.
 - **Clips.** "The co-stream has notes." Player, now-playing panel with the quote, and playlist. The fake chat column is gone.
 - **CV.** A paper sheet on screen that prints as the same sheet: profile, experience, partners, recognition, and Internationals & Majors from the data.
-- **Book.** Large email address with copy, plus the optional `mailto:` composer styled as a call sheet. Nothing is sent from the page.
+- **Book.** "Put me on your broadcast." on one line, then one contact line: email, Discord (`prius`) and X, with copy buttons. Below that sit the basics and the optional `mailto:` composer styled as a call sheet. Nothing is sent from the page. The Discord username is also on the CV and in the booking footer.
 - **Privacy.** Restyled. It now says the site stores nothing in the browser, since the slider's `sessionStorage` is gone, and the 7TV emote line was dropped. 404: "Missed the play.", with the s1mple 1v2 clip.
 - **Removed:**
   - The pitch slider (`PITCHES`, `src/sliderPos.ts`, Fader).

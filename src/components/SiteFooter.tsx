@@ -28,6 +28,13 @@ function FooterCta() {
             <a className="cta__email" href={SOCIAL.mailto}>
               {SOCIAL.email}
             </a>
+            <p className="cta__alt">
+              Discord <b>{SOCIAL.discordName}</b>
+              <span aria-hidden="true"> · </span>X{' '}
+              <a href={SOCIAL.twitter} target="_blank" rel="noopener noreferrer">
+                @priusOBS
+              </a>
+            </p>
           </div>
           <div className="cta__actions">
             <RouteLink to="contact" className="btn btn--live btn--lg">
