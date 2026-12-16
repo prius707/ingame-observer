@@ -1,6 +1,6 @@
 # prius · ingame.observer
 
-> **Deploying or previewing the site?** See [INSTALL.md](INSTALL.md).
+> **Installing, running or publishing the site yourself?** [INSTALL.md](INSTALL.md) walks through it step by step, no coding experience needed.
 
 Hiring site for **prius** — Sports Emmy winner (four nominations, one win). VALORANT & Counter-Strike observer.
 
