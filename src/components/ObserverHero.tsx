@@ -32,6 +32,7 @@ export function ObserverHero({ reduceMotion }: { reduceMotion: boolean }) {
   const [cam, setCam] = useState(0)
   const [auto, setAuto] = useState(true)
   const [warm, setWarm] = useState(false)
+  const [active, setActive] = useState(true)
   const heroRef = useRef<HTMLElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const frameRef = useRef<HTMLDivElement>(null)
@@ -42,6 +43,7 @@ export function ObserverHero({ reduceMotion }: { reduceMotion: boolean }) {
   const driftRef = useRef(true)
   const visibleRef = useRef(true)
   const placeRef = useRef<(() => void) | null>(null)
+  const wakeRef = useRef<(() => void) | null>(null)
   const firstCutRef = useRef(true)
   const autoOn = auto && !reduceMotion
   const scene = HERO_SCENES[cam]
@@ -50,23 +52,25 @@ export function ObserverHero({ reduceMotion }: { reduceMotion: boolean }) {
   useEffect(() => {
     camRef.current = cam
     driftRef.current = autoOn
+    if (autoOn) wakeRef.current?.()
   }, [cam, autoOn])
 
-  // Load the other three cameras once the first one has had the network to itself.
-  useEffect(() => {
-    const t = window.setTimeout(() => setWarm(true), 1400)
-    return () => window.clearTimeout(t)
-  }, [])
-
+  // Load the other cameras only when automatic cycling is active (or on manual hover/select).
   useEffect(() => {
     if (!autoOn) return
+    const t = window.setTimeout(() => setWarm(true), 1400)
+    return () => window.clearTimeout(t)
+  }, [autoOn])
+
+  useEffect(() => {
+    if (!autoOn || !active) return
     const t = window.setInterval(() => {
       if (!visibleRef.current || document.hidden) return
       setWarm(true)
       setCam((c) => (c + 1) % HERO_SCENES.length)
     }, CUT_MS)
     return () => window.clearInterval(t)
-  }, [autoOn, cam])
+  }, [autoOn, active, cam])
 
   // A cut: refocus the lens and snap the corners (CSS), re-aim in reduced motion.
   useEffect(() => {
@@ -75,6 +79,7 @@ export function ObserverHero({ reduceMotion }: { reduceMotion: boolean }) {
       return
     }
     placeRef.current?.()
+    wakeRef.current?.()
     const frame = frameRef.current
     if (!frame || reduceMotion) return
     frame.classList.remove('is-cut')
@@ -89,7 +94,7 @@ export function ObserverHero({ reduceMotion }: { reduceMotion: boolean }) {
     const lens = lensRef.current
     if (!hero || !stage || !frame || !lens) return
 
-    const narrow = window.matchMedia('(max-width: 760px)')
+    const narrow = window.matchMedia('(max-width: 860px)')
     const start = performance.now()
     let w = 0
     let h = 0
@@ -103,6 +108,7 @@ export function ObserverHero({ reduceMotion }: { reduceMotion: boolean }) {
     let lastInput = -Infinity
     let raf = 0
     let prev = 0
+    let lastTc = ''
 
     // Aim inside the band the frame may use, so drifting never pins it to an edge.
     const target = (now: number): [number, number] => {
@@ -153,6 +159,7 @@ export function ObserverHero({ reduceMotion }: { reduceMotion: boolean }) {
     })
     ro.observe(stage)
     ro.observe(frame)
+    if (copyRef.current) ro.observe(copyRef.current)
 
     if (reduceMotion) {
       placeRef.current = () => {
@@ -169,19 +176,43 @@ export function ObserverHero({ reduceMotion }: { reduceMotion: boolean }) {
       raf = 0
       const dt = Math.min(64, prev ? now - prev : 16.7)
       prev = now
-      if (now - lastInput > IDLE_MS) [tx, ty] = target(now)
-      const k = 1 - Math.pow(1 - FOLLOW, dt / 16.67)
-      x += (tx - x) * k
-      y += (ty - y) * k
+      const idle = now - lastInput > IDLE_MS
+      if (idle) [tx, ty] = target(now)
+      const dx = tx - x
+      const dy = ty - y
+      const settled = Math.abs(dx) < 0.25 && Math.abs(dy) < 0.25
+      if (settled) {
+        x = tx
+        y = ty
+      } else {
+        const k = 1 - Math.pow(1 - FOLLOW, dt / 16.67)
+        x += dx * k
+        y += dy * k
+      }
       place()
-      if (tcRef.current) tcRef.current.textContent = timecode(now - start)
-      if (visibleRef.current && !document.hidden) raf = requestAnimationFrame(tick)
+      if (tcRef.current && !narrow.matches) {
+        const tc = timecode(now - start)
+        if (tc !== lastTc) {
+          lastTc = tc
+          tcRef.current.textContent = tc
+        }
+      }
+      const needsMore = driftRef.current || !idle || !settled
+      if (needsMore && visibleRef.current && !document.hidden) {
+        raf = requestAnimationFrame(tick)
+      }
     }
 
     const wake = () => {
       if (raf || !visibleRef.current || document.hidden) return
       prev = 0
       raf = requestAnimationFrame(tick)
+    }
+    wakeRef.current = wake
+    placeRef.current = () => {
+      lastInput = -Infinity
+      ;[tx, ty] = target(performance.now())
+      wake()
     }
 
     const onPointer = (e: PointerEvent) => {
@@ -197,14 +228,20 @@ export function ObserverHero({ reduceMotion }: { reduceMotion: boolean }) {
       wake()
     }
 
+    const syncActive = () => {
+      const isNowActive = visibleRef.current && !document.hidden
+      setActive(isNowActive)
+      if (isNowActive) wake()
+    }
+
     const io = new IntersectionObserver(([entry]) => {
       visibleRef.current = entry.isIntersecting
-      if (entry.isIntersecting) wake()
+      syncActive()
     })
     io.observe(hero)
 
     const onVisibility = () => {
-      if (!document.hidden) wake()
+      syncActive()
     }
 
     hero.addEventListener('pointermove', onPointer, { passive: true })
@@ -214,6 +251,8 @@ export function ObserverHero({ reduceMotion }: { reduceMotion: boolean }) {
 
     return () => {
       cancelAnimationFrame(raf)
+      wakeRef.current = null
+      placeRef.current = null
       ro.disconnect()
       io.disconnect()
       hero.removeEventListener('pointermove', onPointer)
@@ -329,6 +368,8 @@ export function ObserverHero({ reduceMotion }: { reduceMotion: boolean }) {
                   className={`switcher__btn${i === cam ? ' is-pgm' : ''}`}
                   aria-pressed={i === cam}
                   aria-label={`Camera ${i + 1}: ${s.name} ${s.year}`}
+                  onMouseEnter={() => setWarm(true)}
+                  onFocus={() => setWarm(true)}
                   onClick={() => {
                     setWarm(true)
                     setCam(i)
@@ -343,7 +384,7 @@ export function ObserverHero({ reduceMotion }: { reduceMotion: boolean }) {
                   <span className="switcher__name">
                     {s.short} <span className="switcher__yr">{s.year}</span>
                   </span>
-                  {i === cam && autoOn ? (
+                  {i === cam && autoOn && active ? (
                     <span
                       key={`bar-${cam}`}
                       className="switcher__bar"

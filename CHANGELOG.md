@@ -32,6 +32,9 @@ A ground-up redesign for people hiring an observer. The hard-sell slider and eve
 - **New share card** (`public/og-image.jpg?v=5`) from `scripts/og-card.html`, matching the hero.
 - **Preview hosting.** Previews can run under a sub-path (`VITE_PREVIEW=1 VITE_BASE=/redesign/`), so the preview lives at https://prius707.github.io/redesign/ without a custom domain. Routing strips the base and canonicals keep naming the live site.
 - **Tests.** `tests/redesign.test.ts` pins 18 internationals (2021–2026, two stops and a Champions each), the four Majors, the hero stills against the event data, Emmy counts, thumbnails, quote-to-clip links and the booking mailto.
+- **Performance & chunk-recovery polish (2026-12-18):**
+  - Localized `HomeSections` lazy-chunk error recovery so the hero stays mounted on failure, and added a **Reload page** button to `ChunkErrorBoundary` so stale deploy chunks recover cleanly even on the home route.
+  - Stopped the `ObserverHero` `requestAnimationFrame` loop once settled when Auto is off, diffed timecode DOM writes (and skipped them on narrow viewports where the timecode is hidden), matched the JS `860px` breakpoint to `home.css` and observed `copyRef`, gated background camera-plate warming on Auto or switcher focus/hover, synchronized `.switcher__bar` progress with hero visibility, shrunk the fixed `body::after` grain layer from `inset: -50%` (4× viewport) to `inset: 0`, and replaced the uncompressed 329 KB `public/404/s1mple-1v2.jpg` with the 44 KB compressed still.
 
 ## 2026-11-26
 

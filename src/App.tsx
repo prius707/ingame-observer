@@ -87,8 +87,22 @@ class ChunkErrorBoundary extends Component<
       return (
         <div className="wrap page-error">
           <p role="alert">This page failed to load.</p>
-          <p>
-            <button type="button" className="btn" onClick={this.props.onBack}>
+          <p style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => window.location.reload()}
+            >
+              Reload page
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                this.setState({ failed: false })
+                this.props.onBack()
+              }}
+            >
               Back to home
             </button>
           </p>
