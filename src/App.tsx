@@ -96,8 +96,20 @@ class ChunkErrorBoundary extends Component<
         <div className="content-block">
           <div className="content-block__inner">
             <p role="alert">This page failed to load.</p>
-            <p>
-              <button type="button" onClick={this.props.onBack}>
+            <p style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+              >
+                Reload page
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  this.setState({ failed: false })
+                  this.props.onBack()
+                }}
+              >
                 Back to home
               </button>
             </p>
@@ -330,17 +342,21 @@ function App() {
       ) {
         return
       }
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      if (e.key === 'ArrowRight') {
         e.preventDefault()
-        setPos((p) => Math.min(p + 1, max))
-      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        setPos((p) =>
+          nextPitchPos(p, Math.min(p + 1, max), max, { reduceMotion, narrow }),
+        )
+      } else if (e.key === 'ArrowLeft') {
         e.preventDefault()
-        setPos((p) => Math.max(p - 1, 0))
+        setPos((p) =>
+          nextPitchPos(p, Math.max(p - 1, 0), max, { reduceMotion, narrow }),
+        )
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [view, menuOpen, max])
+  }, [view, menuOpen, max, reduceMotion, narrow])
 
   const goHome = useCallback(() => {
     setMenuOpen(false)
@@ -608,7 +624,9 @@ function App() {
           <div className={`stamp stamp-b${heat > 0.92 ? ' is-on' : ''}`}>
             ACT NOW
           </div>
-          <div className={`stamp stamp-c${pos === max ? ' is-on' : ''}`}>
+          <div
+            className={`stamp stamp-c${pos === max ? ' is-on' : ''}${flashMode ? ' is-flash' : ''}`}
+          >
             @priusOBS
           </div>
         </div>

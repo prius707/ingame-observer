@@ -2,6 +2,14 @@
 
 This repository deploys continuously to GitHub Pages from `main` (`.github/workflows/deploy-pages.yml`) and does not currently publish git tags or versioned releases (`package.json` version is `1.0.0`). Notable changes below are summarized from git history on `main`.
 
+## 2026-12-18
+
+- **Accessibility, chunk recovery & asset polish (`src/App.tsx`, `src/App.css`, `public/404/s1mple-1v2.jpg`):**
+  - Gated `.stamp-c` flashing on `flashMode` (preventing unwarned flashes on narrow/mobile screens) and slowed the flash cadence from `0.3s` (3.33 Hz) to `0.7s` (1.43 Hz) to stay safely below the WCAG 2.3.1 3 Hz threshold.
+  - Stopped global `ArrowUp`/`ArrowDown` from hijacking home-page vertical scrolling and routed global `ArrowLeft`/`ArrowRight` through `nextPitchPos` so keyboard navigation respects the photosensitivity guard.
+  - Added a **Reload page** button to `ChunkErrorBoundary` so stale lazy-loaded chunks recover cleanly after deployments.
+  - Replaced the uncompressed 329 KB `public/404/s1mple-1v2.jpg` still with the 44 KB compressed version from `public/clips/s1mple-1v2.jpg`.
+
 ## 2026-12-16
 
 - Rewrote `INSTALL.md` as a step-by-step guide for someone with no coding experience. It covers editing on github.com, installing on Windows or Mac with GitHub Desktop and Node.js, publishing and undoing a change, running a private copy on the Unraid server with Docker, setting up GitHub Pages and Cloudflare again from zero, common errors, a glossary and a command cheat sheet. The Docker command now pulls the newest `node:22` image and clones inside the container, so the server doesn't need Git (#47).

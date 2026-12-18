@@ -834,7 +834,10 @@ body.invert #slider::-moz-range-thumb {
 
 .stamp-c.is-on {
   transform: rotate(-4deg) scale(1);
-  animation: stamp-flash 0.3s steps(2) infinite;
+}
+
+.stamp-c.is-flash {
+  animation: stamp-flash 0.7s steps(2) infinite;
 }
 
 @keyframes stamp-flash {
