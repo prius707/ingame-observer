@@ -2,6 +2,21 @@
 
 This repository deploys continuously to GitHub Pages from `main` (`.github/workflows/deploy-pages.yml`) and does not currently publish git tags or versioned releases (`package.json` version is `1.0.0`). Notable changes below are summarized from git history on `main`.
 
+## 2026-12-16
+
+- Rewrote `INSTALL.md` as a step-by-step guide for someone with no coding experience. It covers editing on github.com, installing on Windows or Mac with GitHub Desktop and Node.js, publishing and undoing a change, running a private copy on the Unraid server with Docker, setting up GitHub Pages and Cloudflare again from zero, common errors, a glossary and a command cheat sheet. The Docker command now pulls the newest `node:22` image and clones inside the container, so the server doesn't need Git (#47).
+- Added the missing changelog entries for #43 to #46.
+
+## 2026-12-05
+
+- Added a post-quantum readiness audit, `docs/pq-audit-2026-12.md`. It inventories the algorithms in the repo, records live TLS and certificate checks, notes Node version needs, and lists what has to wait for GitHub and Cloudflare. `scripts/mirror-event-photos.py` now requires TLS 1.3 and names fallback files with SHA-256 instead of SHA-1. No existing file names or URLs changed (#46).
+
+## 2026-11-28
+
+- Recompressed the clips (CRF 35) and event stills, shrinking the shipped `public/` folder from about 46 MiB to about 21 MiB with no page code changes. Added `scripts/compress-media.mjs` (with `--dry-run`; it keeps the original unless the new file is at least 5% smaller), `scripts/baseline-payload.mjs` (measures `public/` and the home page's first-load size from `dist/`, fonts included) and `scripts/fix-invariants.json` / `.md` (bug-fix rules mined from git history). Added `sharp` and `ffmpeg-static` as devDependencies (#43).
+- Code-split every page except Home, so the Events page and its data load only when opened. The main JavaScript went from 269 KB to 215 KB, with Events in its own ~36 KB file. A page that is still loading shows a fallback, and one that fails to load shows an error that clears when you go to another page (#44).
+- Added property tests (`tests/invariants.test.ts`) for `assetPath()` with hostile input, unique event rows per year, self-hosted event photos, clip files and posters on disk, chat emotes matching their files, flag codes and route paths. Moved the slider's step logic into `nextPitchPos` and `initialPitchPos` (`src/sliderPos.ts`), so the slider never lands on the flashing step without showing the photosensitivity warning first, including on first load (#45).
+
 ## 2026-11-26
 
 - Fixed site bugs, accessibility/SEO issues, and split `src/App.tsx` into per-page modules (`src/pages/`, `src/components/`, `src/clipsData.ts`) (#42):
