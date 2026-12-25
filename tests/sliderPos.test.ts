@@ -4,6 +4,7 @@ import {
   initialPitchPos,
   nextPitchPos,
   parseSavedPitch,
+  pitchWhenFlashBecomesPossible,
   type PitchMotionOpts,
 } from '../src/sliderPos.ts'
 
@@ -107,6 +108,21 @@ test('property: initialPitchPos cannot cold-start on the flash step', () => {
         initialPitchPos('nope', count, FLASH_ON, fallback),
         fallback,
       )
+    }
+  }
+})
+
+/** FX-02: widening or re-enabling motion on max must show the warning first. */
+test('property: pitchWhenFlashBecomesPossible drops max to the warning step', () => {
+  for (let max = 1; max <= 8; max++) {
+    for (let pos = 0; pos <= max; pos++) {
+      assert.equal(
+        pitchWhenFlashBecomesPossible(pos, max, false, true),
+        pos === max ? max - 1 : pos,
+      )
+      assert.equal(pitchWhenFlashBecomesPossible(pos, max, true, true), pos)
+      assert.equal(pitchWhenFlashBecomesPossible(pos, max, true, false), pos)
+      assert.equal(pitchWhenFlashBecomesPossible(pos, max, false, false), pos)
     }
   }
 })
