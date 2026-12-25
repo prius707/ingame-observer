@@ -135,8 +135,11 @@ export function ClipsPage({
     const activeBtn = stripRef.current?.querySelector<HTMLElement>(
       '[aria-current="true"]',
     )
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
     activeBtn?.scrollIntoView({
-      behavior: 'smooth',
+      behavior: reduceMotion ? 'auto' : 'smooth',
       inline: 'nearest',
       block: 'nearest',
     })

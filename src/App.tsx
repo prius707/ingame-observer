@@ -27,7 +27,11 @@ import {
   viewFromLocation,
   type View,
 } from './paths'
-import { initialPitchPos, nextPitchPos } from './sliderPos'
+import {
+  initialPitchPos,
+  nextPitchPos,
+  pitchWhenFlashBecomesPossible,
+} from './sliderPos'
 import './App.css'
 
 const CvPage = lazy(() =>
@@ -190,6 +194,8 @@ function App() {
   const heat = pos / max
   const hardMode = heat > 0.85
   const flashMode = pos === max && !reduceMotion && !narrow
+  const flashPossible = !reduceMotion && !narrow
+  const flashPossibleRef = useRef(flashPossible)
   const menuToggleRef = useRef<HTMLButtonElement>(null)
   const didNavRef = useRef(false)
   const drawerId = useId()
@@ -224,6 +230,14 @@ function App() {
   useEffect(() => {
     if (!narrow) setMenuOpen(false)
   }, [narrow])
+
+  useEffect(() => {
+    const wasFlashPossible = flashPossibleRef.current
+    flashPossibleRef.current = flashPossible
+    setPos((prev) =>
+      pitchWhenFlashBecomesPossible(prev, max, wasFlashPossible, flashPossible),
+    )
+  }, [flashPossible, max])
 
   useEffect(() => {
     const slug = view === 'clips' ? parseClipSlugFromLocation() : null
