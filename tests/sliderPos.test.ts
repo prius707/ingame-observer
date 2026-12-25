@@ -23,6 +23,13 @@ test('rejects out-of-range, empty and junk values', () => {
   }
 })
 
+test('rejects hex, scientific, signed, and dotted numerals', () => {
+  for (const v of ['0x2', '1e0', '+1', '1.', '2.0', '0b10', '0o2', '-0', '1e-0']) {
+    assert.equal(parseSavedPitch(v, 13), null, v)
+  }
+  assert.equal(parseSavedPitch('01', 13), 1)
+})
+
 /** FX-01: every parse result is null or a valid index; every valid index round-trips. */
 test('property: parseSavedPitch accepts only in-range integers', () => {
   for (let count = 1; count <= 12; count++) {
