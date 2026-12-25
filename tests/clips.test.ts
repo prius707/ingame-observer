@@ -14,6 +14,8 @@ test('clipSrc, clipPoster, and clipPageUrl validate inputs', () => {
   assert.equal(clipSrc('prius'), '/clips/prius.mp4')
   assert.equal(clipPoster('prius'), '/clips/prius.jpg')
   assert.equal(clipSrc('../evil'), '')
+  assert.equal(clipSrc('..'), '')
+  assert.equal(clipSrc('.'), '')
   assert.equal(clipPoster('a/b'), '')
 
   assert.equal(

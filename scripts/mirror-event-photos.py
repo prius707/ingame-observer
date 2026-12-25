@@ -9,12 +9,14 @@ import ssl
 import time
 import urllib.request
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 EVENTS = ROOT / "src" / "events.ts"
 OUT = ROOT / "public" / "event-photos"
 MAP = Path(__file__).with_name("event-photo-map.json")
 UA = "Mozilla/5.0 (compatible; ingame.observer mirror/1.0; +https://ingame.observer/)"
+ALLOWED_HOSTS = frozenset({"live.staticflickr.com", "photos.smugmug.com"})
 
 
 def local_name(url: str) -> str:
@@ -45,6 +47,11 @@ def main() -> None:
         if url.startswith("event-photos/"):
             mapping[url] = url.removeprefix("event-photos/")
             continue
+        parsed = urlparse(url)
+        if parsed.scheme != "https" or parsed.hostname not in ALLOWED_HOSTS:
+            raise SystemExit(f"refusing non-allowlisted image URL: {url}")
+        if parsed.username or parsed.password:
+            raise SystemExit(f"refusing image URL with credentials: {url}")
         name = local_name(url)
         if name in used:
             stem, suf = Path(name).stem, Path(name).suffix

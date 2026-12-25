@@ -48,6 +48,8 @@ test('property: assetPath stays same-origin for adversarial inputs', () => {
         assert.ok(out.startsWith('/'), `out=${out} for ${JSON.stringify(s)}`)
         assert.ok(!out.startsWith('//'), `protocol-relative for ${JSON.stringify(s)}`)
         assert.ok(!out.includes('..'), `traversal for ${JSON.stringify(s)}`)
+        assert.ok(!/%2e/i.test(out), `encoded traversal for ${JSON.stringify(s)}`)
+        assert.ok(!/%2f/i.test(out), `encoded slash for ${JSON.stringify(s)}`)
         assert.ok(!out.includes('\\'), `backslash for ${JSON.stringify(s)}`)
         assert.ok(
           !/^\/?[a-z][a-z0-9+.-]*:/i.test(out.slice(1)) || out === '/',
