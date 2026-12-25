@@ -56,3 +56,21 @@ export function initialPitchPos(
   }
   return parsed
 }
+
+/**
+ * If the viewport or motion preference changes so flashing becomes possible
+ * while the slider is already on max, drop to the warning step first.
+ * Narrow screens and reduced-motion can sit on max with no flash; widening
+ * or turning motion back on must not start the invert without a warning.
+ */
+export function pitchWhenFlashBecomesPossible(
+  pos: number,
+  max: number,
+  wasFlashPossible: boolean,
+  flashPossible: boolean,
+): number {
+  if (!wasFlashPossible && flashPossible && pos === max && max >= 1) {
+    return max - 1
+  }
+  return pos
+}

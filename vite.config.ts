@@ -184,7 +184,10 @@ function spaStaticPages(): Plugin {
         if (folder === 'clips') {
           const dir = path.join(dist, 'clips')
           fs.mkdirSync(dir, { recursive: true })
+          // Keep /clips/ working, and emit clips.html so GitHub Pages can
+          // serve /clips with 200 OK instead of a 301 to /clips/.
           fs.writeFileSync(path.join(dir, 'index.html'), applyPageMeta(html, meta))
+          fs.writeFileSync(path.join(dist, 'clips.html'), applyPageMeta(html, meta))
         } else {
           // Extensionless HTML file lets GitHub Pages serve /cv, /events, etc.
           // directly with 200 OK instead of a 301 redirect to /cv/.

@@ -195,3 +195,10 @@ test('property: known paths resolve to their views', () => {
     assert.equal(viewFromPath(p), view, p)
   }
 })
+
+/** GitHub Pages needs clips.html so /clips is 200, not a 301 to /clips/. */
+test('vite static pages emit clips.html for the extensionless /clips route', () => {
+  const viteConfig = fs.readFileSync(path.join(root, 'vite.config.ts'), 'utf8')
+  assert.match(viteConfig, /path\.join\(dist, 'clips\.html'\)/)
+  assert.match(viteConfig, /path\.join\(dir, 'index\.html'\)/)
+})

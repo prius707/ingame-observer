@@ -678,7 +678,7 @@ body.invert .epilepsy-warn {
   font-style: italic;
   font-size: 0.62em;
   line-height: 1.2;
-  color: color-mix(in srgb, var(--fg) 32%, transparent);
+  color: color-mix(in srgb, var(--fg) 62%, transparent);
   text-align: center;
 }
 
@@ -2129,11 +2129,11 @@ body.invert #slider::-moz-range-thumb {
   }
 
   .award-photo-credit__title {
-    font-size: 0.65rem;
+    font-size: 0.72rem;
   }
 
   .award-photo-credit__copy {
-    font-size: 0.5rem;
+    font-size: 0.68rem;
   }
 }
 
