@@ -1,12 +1,16 @@
 /** Vite base URL — `/` on the custom domain (and locally). */
 const base = import.meta.env?.BASE_URL ?? '/'
 
+/** Unreserved path segments only — `%`, `?`, `#`, and `.`/`..` are rejected. */
+const SAFE_ASSET_PATH = /^[A-Za-z0-9._~-]+(?:\/[A-Za-z0-9._~-]+)*$/
+
 function isSafeRelativeAsset(path: string) {
-  if (!path || path.includes('..') || path.includes('\\') || path.includes('\0')) {
+  if (!path || path.includes('\\') || path.includes('\0')) {
     return false
   }
   if (path.startsWith('/') || /^[a-z][a-z0-9+.-]*:/i.test(path)) return false
-  return true
+  if (!SAFE_ASSET_PATH.test(path)) return false
+  return path.split('/').every((seg) => seg !== '.' && !seg.includes('..'))
 }
 
 export function assetPath(path: string) {
@@ -32,11 +36,12 @@ export function eventFlagSrc(code: string): string | null {
   return assetPath(path)
 }
 
-/** Credit / outbound links: https only. */
+/** Credit / outbound links: https only, no embedded credentials. */
 export function httpsUrl(url: string): string | null {
   try {
     const parsed = new URL(url)
     if (parsed.protocol !== 'https:') return null
+    if (parsed.username || parsed.password) return null
     return parsed.href
   } catch {
     return null

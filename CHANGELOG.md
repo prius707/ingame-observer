@@ -2,6 +2,14 @@
 
 This repository deploys continuously to GitHub Pages from `main` (`.github/workflows/deploy-pages.yml`) and does not currently publish git tags or versioned releases (`package.json` version is `1.0.0`). Notable changes below are summarized from git history on `main`.
 
+## 2026-12-25
+
+- **Security hardening and edge-case tests (`src/paths.ts`, `src/sliderPos.ts`, `src/clips.ts`, `src/htmlMeta.ts`, `scripts/mirror-event-photos.py`):**
+  - Reject percent-encoded traversal (`%2e%2e`, `%2f`) and query/fragment characters in same-origin asset paths. The live host decodes those sequences, so a crafted `event-photos/%2e%2e/...` URL previously escaped the photo folder.
+  - Accept only decimal digit strings when restoring the slider from `sessionStorage`, and refuse `https` credit URLs that embed credentials.
+  - Escape `>` in build-time HTML meta, keep JSON-LD from closing its script tag, and refuse unsafe clip slugs when writing static pages.
+  - Restrict the photo-mirror script to allowlisted HTTPS image hosts.
+
 ## 2026-12-18
 
 - **Accessibility, chunk recovery & asset polish (`src/App.tsx`, `src/App.css`, `public/404/s1mple-1v2.jpg`):**

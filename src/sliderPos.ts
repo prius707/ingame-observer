@@ -4,8 +4,12 @@
  * check, PITCHES[1.5] was undefined, and the page crashed to a blank screen.
  */
 export function parseSavedPitch(saved: string | null, count: number): number | null {
-  if (saved == null || saved.trim() === '') return null
-  const n = Number(saved)
+  if (saved == null) return null
+  const trimmed = saved.trim()
+  // Decimal digits only. Number() would accept "0x2", "1e0", "+1", and "1.",
+  // which sessionStorage never writes and which can skip intended pitch steps.
+  if (!/^\d+$/.test(trimmed)) return null
+  const n = Number(trimmed)
   if (!Number.isInteger(n) || n < 0 || n >= count) return null
   return n
 }

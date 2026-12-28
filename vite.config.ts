@@ -3,6 +3,7 @@ import path from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { CLIPS } from './src/clipsData.ts'
+import { applyPageMeta, injectJsonLd, type RouteMeta } from './src/htmlMeta.ts'
 import {
   PAGE_DESCRIPTIONS,
   PAGE_TITLES,
@@ -13,15 +14,8 @@ import {
 } from './src/siteMeta.ts'
 
 const SITE = 'https://ingame.observer'
-
-type RouteMeta = {
-  title: string
-  description: string
-  canonical: string
-  robots?: string
-  image?: string
-  imageAlt?: string
-}
+const CLIP_SLUG = /^[A-Za-z0-9_-]+$/
+const CLIP_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
 
 function metaForFolder(folder: string): RouteMeta {
   if (folder === 'awards') {
@@ -37,96 +31,6 @@ function metaForFolder(folder: string): RouteMeta {
     description: PAGE_DESCRIPTIONS[view],
     canonical: `${SITE}/${folder}`,
   }
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-}
-
-function replaceCaptured(
-  html: string,
-  pattern: RegExp,
-  value: string,
-): string {
-  const escaped = escapeHtml(value).replace(/\$/g, '$$$$')
-  return html.replace(pattern, `$1${escaped}$2`)
-}
-
-function applyPageMeta(html: string, meta: RouteMeta): string {
-  let out = html.replace(
-    /<title>[^<]*<\/title>/,
-    `<title>${escapeHtml(meta.title)}</title>`,
-  )
-  out = replaceCaptured(
-    out,
-    /(<meta\s+name="description"[\s\S]*?content=")[^"]*(")/,
-    meta.description,
-  )
-  out = replaceCaptured(
-    out,
-    /(<meta\s+property="og:url"[\s\S]*?content=")[^"]*(")/,
-    meta.canonical,
-  )
-  out = replaceCaptured(
-    out,
-    /(<meta\s+property="og:title"[\s\S]*?content=")[^"]*(")/,
-    meta.title,
-  )
-  out = replaceCaptured(
-    out,
-    /(<meta\s+property="og:description"[\s\S]*?content=")[^"]*(")/,
-    meta.description,
-  )
-  out = replaceCaptured(
-    out,
-    /(<meta\s+name="twitter:title"[\s\S]*?content=")[^"]*(")/,
-    meta.title,
-  )
-  out = replaceCaptured(
-    out,
-    /(<meta\s+name="twitter:description"[\s\S]*?content=")[^"]*(")/,
-    meta.description,
-  )
-  out = replaceCaptured(
-    out,
-    /(<link\s+rel="canonical"[\s\S]*?href=")[^"]*(")/,
-    meta.canonical,
-  )
-  if (meta.image) {
-    out = replaceCaptured(
-      out,
-      /(<meta\s+property="og:image"[\s\S]*?content=")[^"]*(")/,
-      meta.image,
-    )
-    out = replaceCaptured(
-      out,
-      /(<meta\s+name="twitter:image"[\s\S]*?content=")[^"]*(")/,
-      meta.image,
-    )
-    out = out.replace(/\s*<meta\s+property="og:image:(?:width|height)"[^>]*>/g, '')
-  }
-  if (meta.imageAlt) {
-    out = replaceCaptured(
-      out,
-      /(<meta\s+property="og:image:alt"[\s\S]*?content=")[^"]*(")/,
-      meta.imageAlt,
-    )
-    out = replaceCaptured(
-      out,
-      /(<meta\s+name="twitter:image:alt"[\s\S]*?content=")[^"]*(")/,
-      meta.imageAlt,
-    )
-  }
-  if (meta.robots && !/name="robots"/.test(out)) {
-    out = out.replace(
-      '</head>',
-      `    <meta name="robots" content="${escapeHtml(meta.robots)}" />\n  </head>`,
-    )
-  }
-  return out
 }
 
 function writeSitemap(dist: string, clipSlugs: string[]) {
@@ -156,12 +60,7 @@ function spaStaticPages(): Plugin {
   return {
     name: 'spa-static-pages',
     transformIndexHtml(html) {
-      if (html.includes('application/ld+json')) return html
-      const safeJson = PERSON_JSON_LD_TEXT.replace(/</g, '\\u003c')
-      return html.replace(
-        '</head>',
-        `    <script type="application/ld+json">${safeJson}</script>\n  </head>`,
-      )
+      return injectJsonLd(html, PERSON_JSON_LD_TEXT)
     },
     closeBundle() {
       const dist = path.resolve('dist')
@@ -198,6 +97,9 @@ function spaStaticPages(): Plugin {
       const clipsDir = path.join(dist, 'clips')
       fs.mkdirSync(clipsDir, { recursive: true })
       for (const clip of CLIPS) {
+        if (!CLIP_SLUG.test(clip.slug) || !CLIP_FILE.test(clip.file) || clip.file.includes('..')) {
+          throw new Error(`unsafe clip slug or file: ${clip.slug} / ${clip.file}`)
+        }
         const { title, description } = clipPageMeta(clip)
         fs.writeFileSync(
           path.join(clipsDir, `${clip.slug}.html`),

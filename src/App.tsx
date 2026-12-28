@@ -141,7 +141,7 @@ function setDocumentMeta(view: View, clipSlug?: string | null) {
     : { title: PAGE_TITLES[view], description: PAGE_DESCRIPTIONS[view] }
 
   document.title = title
-  const canonical = canonicalForView(view, clip?.slug ?? clipSlug)
+  const canonical = canonicalForView(view, clip?.slug ?? null)
   let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
   if (!link) {
     link = document.createElement('link')

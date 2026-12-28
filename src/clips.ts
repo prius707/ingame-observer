@@ -3,16 +3,20 @@ import { CLIPS, type Clip } from './clipsData.ts'
 
 export { CLIPS, type Clip }
 
-const CLIP_FILE = /^[A-Za-z0-9._-]+$/
+const CLIP_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
 const TWITCH_CLIP_SLUG = /^[A-Za-z0-9_-]+$/
 
+function isSafeClipFile(file: string) {
+  return CLIP_FILE.test(file) && !file.includes('..')
+}
+
 export function clipSrc(file: string) {
-  if (!CLIP_FILE.test(file)) return ''
+  if (!isSafeClipFile(file)) return ''
   return assetPath(`clips/${file}.mp4`)
 }
 
 export function clipPoster(file: string) {
-  if (!CLIP_FILE.test(file)) return ''
+  if (!isSafeClipFile(file)) return ''
   return assetPath(`clips/${file}.jpg`)
 }
 
