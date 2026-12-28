@@ -10,7 +10,7 @@ This repository deploys continuously to GitHub Pages from `main` (`.github/workf
   - Escape `>` in build-time HTML meta, keep JSON-LD from closing its script tag, and refuse unsafe clip slugs when writing static pages.
   - Restrict the photo-mirror script to allowlisted HTTPS image hosts.
 - **Audit fixes (`src/App.tsx`, `src/sliderPos.ts`, `src/pages/ClipsPage.tsx`, `src/App.css`, `vite.config.ts`):**
-  - If the slider is on max while flashing is impossible (narrow screen or reduced motion) and the viewport later widens or motion is re-enabled, drop to the photosensitivity warning step instead of starting the invert unwarned.
+  - If the slider is on max while flashing is impossible (narrow screen or reduced motion) and the viewport later widens or motion is re-enabled, drop to the photosensitivity warning step instead of starting the invert unwarned. The drop happens during render so the first widened frame cannot queue an invert flash before the warning step.
   - Emit `clips.html` so GitHub Pages can serve `/clips` with 200 OK, matching `/cv` and `/events`.
   - Raise home-page `.site-credit` contrast to WCAG AA, enlarge mobile event photo credits above 8px, and skip smooth clip-strip scrolling when `prefers-reduced-motion` is set.
   - Bump Vite to 8.3.8 for GHSA-p4f5-76q4-ffq7 (dev-server RCE when `--host` is set).

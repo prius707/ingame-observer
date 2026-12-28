@@ -190,12 +190,25 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [invert, setInvert] = useState(false)
   const max = PITCHES.length - 1
-  const pitch = PITCHES[pos]
-  const heat = pos / max
-  const hardMode = heat > 0.85
-  const flashMode = pos === max && !reduceMotion && !narrow
   const flashPossible = !reduceMotion && !narrow
-  const flashPossibleRef = useRef(flashPossible)
+  const [flashPossibleSeen, setFlashPossibleSeen] = useState(flashPossible)
+  // Drop max to the warning step during render, before flashMode can evaluate
+  // true. A useEffect would run after the first widened paint, so invert would
+  // queue on the same commit as setPos(max - 1).
+  const pitchPos = pitchWhenFlashBecomesPossible(
+    pos,
+    max,
+    flashPossibleSeen,
+    flashPossible,
+  )
+  if (flashPossibleSeen !== flashPossible) {
+    setFlashPossibleSeen(flashPossible)
+    if (pitchPos !== pos) setPos(pitchPos)
+  }
+  const pitch = PITCHES[pitchPos]
+  const heat = pitchPos / max
+  const hardMode = heat > 0.85
+  const flashMode = pitchPos === max && flashPossible
   const menuToggleRef = useRef<HTMLButtonElement>(null)
   const didNavRef = useRef(false)
   const drawerId = useId()
@@ -230,14 +243,6 @@ function App() {
   useEffect(() => {
     if (!narrow) setMenuOpen(false)
   }, [narrow])
-
-  useEffect(() => {
-    const wasFlashPossible = flashPossibleRef.current
-    flashPossibleRef.current = flashPossible
-    setPos((prev) =>
-      pitchWhenFlashBecomesPossible(prev, max, wasFlashPossible, flashPossible),
-    )
-  }, [flashPossible, max])
 
   useEffect(() => {
     const slug = view === 'clips' ? parseClipSlugFromLocation() : null
@@ -593,7 +598,7 @@ function App() {
                 <p className="size-guide" aria-hidden="true">
                   {TALLEST_PITCH.content}
                 </p>
-                <span key={pos}>{pitch.content}</span>
+                <span key={pitchPos}>{pitch.content}</span>
               </div>
             </div>
           </div>
@@ -639,7 +644,7 @@ function App() {
             ACT NOW
           </div>
           <div
-            className={`stamp stamp-c${pos === max ? ' is-on' : ''}${flashMode ? ' is-flash' : ''}`}
+            className={`stamp stamp-c${pitchPos === max ? ' is-on' : ''}${flashMode ? ' is-flash' : ''}`}
           >
             @priusOBS
           </div>
@@ -659,12 +664,12 @@ function App() {
       ) : null}
 
       {view === 'home' &&
-      pos >= max - 2 &&
-      pos < max &&
+      pitchPos >= max - 2 &&
+      pitchPos < max &&
       !reduceMotion &&
       !narrow ? (
         <p className="epilepsy-warn" role="status">
-          {pos === max - 1
+          {pitchPos === max - 1
             ? 'Photosensitivity warning: the next step flashes black & white.'
             : 'Photosensitivity warning: max hard sell flashes black & white.'}
         </p>
@@ -697,12 +702,12 @@ function App() {
             min={0}
             max={max}
             step={1}
-            value={pos}
-            style={{ ['--_p' as string]: `${(pos / max) * 100}%` }}
+            value={pitchPos}
+            style={{ ['--_p' as string]: `${(pitchPos / max) * 100}%` }}
             aria-valuetext={
-              pos < max * 0.33
+              pitchPos < max * 0.33
                 ? 'Soft sell'
-                : pos < max * 0.66
+                : pitchPos < max * 0.66
                   ? 'Balanced'
                   : 'Hard sell'
             }
